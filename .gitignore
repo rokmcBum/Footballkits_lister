@@ -1,0 +1,7 @@
+# 상품·가격이 든 데이터와 백업은 올리지 않는다 (Numbers 틀만 예외)
+*.json
+!numbers-template.json
+*.numbers
+*.zip
+.DS_Store
+__pycache__/

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>풋볼킷츠 판매글 도우미</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#15171c;--soft:#f1f2f5;--line:#c3c7d0;--mute:#5a6070;--act:#1740d1;--warn:#b3201a}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2{font-size:14px;margin:0;white-space:nowrap}p{margin:0}
+header,.bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+header{background:var(--soft)}.sp{margin-left:auto}
+.work{display:grid;grid-template-columns:280px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1.7fr .7fr 1fr .8fr .7fr .7fr 1.5fr .5fr 1fr 1.1fr 1.3fr 1.1fr;gap:0 4px;padding:6px 10px;border-bottom:1px solid var(--line)}.cols b{display:block;font-weight:500;color:var(--mute)}.cols .two{display:flex;gap:2px}.cols .two select{flex:0 0 58px;padding:4px 0}output{display:block;min-height:30px;margin-top:1px;padding:5px 7px;color:var(--mute)}
+.side{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px 10px;align-content:start;border-right:1px solid var(--line)}
+label,.f{display:block;font-size:13px;color:var(--mute);grid-column:span 2}.w3{grid-column:span 3}.w6{grid-column:1/-1}
+input,select,textarea{display:block;width:100%;min-height:30px;margin-top:1px;padding:4px 6px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{resize:vertical}
+input:required,select:required,.req{background:#fff3b0;border-color:#c9a400}
+.req{display:inline-block;border:1px solid #c9a400;border-radius:3px;padding:0 6px}
+button{min-height:30px;padding:3px 9px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+.y,#chips button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:#fff}
+:focus-visible{outline:2px solid var(--act);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#chips button{white-space:normal;text-align:left;padding:2px 6px;min-height:28px}
+.outs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.outs article{display:flex;flex-direction:column;border-left:1px solid var(--line)}.outs article:first-child{border-left:0}
+.outs .row{padding:6px 8px;background:var(--soft)}
+.ttl{padding:6px 8px;font-weight:600;overflow-wrap:anywhere;border-bottom:1px solid var(--line);min-height:51px}
+pre{margin:0;padding:6px 8px;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;flex:1 1 300px;min-height:240px;max-height:60vh}
+.sm{color:var(--mute)}.warn{color:var(--warn);white-space:pre-line;padding:6px 8px}.warn:empty{display:none}
+.scroll{overflow:auto;max-height:60vh}
+table{border-collapse:collapse;width:100%;min-width:1250px}th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--soft);color:var(--mute);font-weight:500}
+th input{display:inline-block;width:56px;min-height:26px;margin:0 0 0 2px;text-align:right}.g{background:#e7ecfb}tbody tr:hover .g,tr.on .g{background:#dbe3fa}
+.pz{display:flex;gap:3px;align-items:center}.pz input{width:76px;margin:0;text-align:right;font-weight:600}.pz button{padding:3px 6px}.pz.old input{border-color:var(--warn);color:var(--warn)}
+.cp{display:flex;gap:3px}.cp button{padding:3px 7px}
+td.nm{white-space:normal;min-width:150px;line-height:1.3}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover,tr.on{background:var(--soft)}tr.on td:first-child{font-weight:700;color:#1740d1}
+details{padding:6px 10px}summary{cursor:pointer;font-weight:600;padding:6px 0}
+.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sets section{display:grid;gap:6px;align-content:start}
+input.opt{padding-right:18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23666'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center}
+#sug .cur span:first-child{font-weight:700}#sug .cur span:first-child::after{content:' ✓'}
+#sug{position:fixed;z-index:8;max-height:260px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:3px;box-shadow:0 4px 14px #0003}
+#sug div{display:flex;align-items:center;gap:10px;padding:0 0 0 8px;min-height:30px;cursor:pointer}#sug div span:first-child{flex:1;overflow-wrap:anywhere}#sug div.on{background:var(--act);color:#fff}#sug div.on .sm{color:#fff}#sug button{border:0;background:transparent;color:inherit;padding:3px 9px}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#15171c;color:#fff;border:1px solid #fff;padding:6px 12px;border-radius:3px;max-width:92vw;display:flex;gap:10px;align-items:center;z-index:9}#msg button{background:transparent}
+@media(max-width:1300px){.outs{grid-template-columns:repeat(3,minmax(0,1fr))}pre{max-height:300px}}
+@media(max-width:1150px){.outs,.sets{grid-template-columns:repeat(2,minmax(0,1fr))}.outs article:nth-child(odd){border-left:0}pre{max-height:300px}}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}.side{border:0;border-bottom:1px solid var(--line)}}
+@media(max-width:1000px){.cols{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px}}
+@media(max-width:520px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}.sets{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){input,select,textarea{font-size:16px}button,input,select{min-height:40px}#chips button{min-height:36px}}
+</style></head><body>
+<main>
+<header><h1>풋볼킷츠 판매글 도우미</h1><span class="sm" id="cur"></span><span class="req">필수</span><div class="row sp"><button type="button" id="new">새 상품</button><button type="button" id="save" class="y">저장</button></div></header>
+<form id="form" autocomplete="off">
+<div class="cols" id="cols"></div>
+<div class="work">
+ <div class="side">
+  <label>총장 (cm)<input id="len" inputmode="decimal"></label>
+  <label>가슴 (cm)<input id="chest" inputmode="decimal"></label>
+  <label>품번<input id="no"></label>
+  <label>가격 (원)<input id="price" inputmode="numeric"></label>
+  <label>가격 (달러)<input id="usd" inputmode="decimal"></label>
+  <label>코드<input id="code" placeholder="BRA0204018"></label>
+  <div class="f w6">자주 쓰는 설명<div class="row" id="chips"></div></div>
+  <label class="w6">추가 설명 (한 줄에 하나씩)<textarea id="note" rows="3"></textarea></label>
+  <label class="w6">추가 설명 영어<textarea id="noteEn" rows="3"></textarea></label>
+ </div>
+ <div class="outs" id="outs"></div>
+</div></form>
+<div class="bar"><h2>저장한 상품</h2><span class="sm" id="state"></span><button type="button" id="dir" hidden></button><span class="sm" id="dirS"></span><input id="q" type="search" class="sp" placeholder="팀, 선수, 시즌, 번호 검색" aria-label="저장한 상품 검색" style="width:240px"><button type="button" id="exp" disabled>Numbers로 내보내기</button><button type="button" id="bak">백업 저장</button><button type="button" id="res">백업 불러오기</button><input type="file" id="file" accept=".json,application/json" aria-label="백업 파일" hidden></div>
+<div class="scroll"><table><thead><tr><th><th>코드<th>상품<th class="n">원 가격<th class="n g">번장 ×<input id="r-bj" data-r="bj" inputmode="decimal" aria-label="번장 배율"><th>번장 가격<th class="n g">이베이 ×<input id="r-eb" data-r="eb" inputmode="decimal" aria-label="이베이 배율"><th>이베이 가격<th>텍스트 전체 복사</tr></thead><tbody id="list"></tbody></table></div>
+<details id="conf"><summary>판매글 양식과 자주 쓰는 설명 고치기</summary>
+  <p class="sm" style="margin-bottom:8px">쓸 수 있는 칸: {상품명} {영문상품명} {브랜드} {팀} {시즌} {대회} {골키퍼} {종류} {긴팔} {소매} {마킹} {선수} {번호} {등급} {타입} {새상품} {사이즈} {표기} {총장} {가슴} {총장인치} {가슴인치} {설명} {가격} {달러} {품번} {태그}. 본문에서 칸이 비면 그 줄이 통째로 빠집니다. 이베이 양식에는 영어 값이 들어갑니다.</p>
+  <div class="sets" id="sets"></div></details>
+</main>
+<div id="sug" role="listbox" aria-label="입력한 적 있는 값" hidden></div>
+<div id="msg" role="status" hidden><span></span><button type="button" hidden>되돌리기</button></div>
+<!--NUMBERS-->
+<script>
+{
+// 순수 로직 ---------------------------------------------------------------
+// [한국어, 영어, 줄임말]
+const TEAMS=`맨체스터 유나이티드|Manchester United|맨유
+맨체스터 시티|Manchester City|맨시티
+리버풀|Liverpool|
+첼시|Chelsea FC|
+아스날|Arsenal|
+토트넘 홋스퍼|Tottenham Hotspur|토트넘
+뉴캐슬 유나이티드|Newcastle United|뉴캐슬
+리즈 유나이티드|Leeds United|리즈
+에버튼|Everton|
+아스톤 빌라|Aston Villa|
+웨스트햄 유나이티드|West Ham United|웨스트햄
+셀틱|Celtic|
+레인저스|Rangers|
+레알 마드리드|Real Madrid|레알
+FC 바르셀로나|FC Barcelona|바르셀로나|바르사
+아틀레티코 마드리드|Atletico Madrid|아틀레티코
+발렌시아 CF|Valencia CF|발렌시아
+AC 밀란|AC Milan|밀란
+인터밀란|Inter Milan|인테르
+유벤투스|Juventus|유베
+AS 로마|AS Roma|로마
+라치오|Lazio|
+나폴리|Napoli|
+피오렌티나|Fiorentina|
+파르마|Parma|
+바이에른 뮌헨|Bayern Munich|뮌헨
+보루시아 도르트문트|Borussia Dortmund|도르트문트
+바이어 레버쿠젠|Bayer Leverkusen|레버쿠젠
+파리 생제르망|Paris Saint-Germain|PSG|파리 생제르맹
+올림피크 리옹|Olympique Lyon|리옹
+올림피크 마르세유|Olympique Marseille|마르세유
+아약스|Ajax|
+PSV 에인트호번|PSV Eindhoven|PSV
+벤피카|Benfica|
+FC 포르투|FC Porto|포르투
+LA 갤럭시|LA Galaxy|
+LAFC|LAFC|
+인터 마이애미|Inter Miami|
+대한민국|South Korea|한국
+일본|Japan|
+잉글랜드|England|
+프랑스|France|
+독일|Germany|
+이탈리아|Italy|
+스페인|Spain|
+네덜란드|Netherlands|
+포르투갈|Portugal|
+브라질|Brazil|
+아르헨티나|Argentina|
+크로아티아|Croatia|
+벨기에|Belgium|`.split('\n').map(l=>l.split('|'));
+const PLAYERS=`크리스티아누 호날두|Cristiano Ronaldo
+데이비드 베컴|David Beckham
+리오넬 메시|Lionel Messi
+디디에 드록바|Didier Drogba
+알레산드로 델피에로|Alessandro Del Piero
+파울로 말디니|Paolo Maldini
+즐라탄 이브라히모비치|Zlatan Ibrahimovic
+지네딘 지단|Zinedine Zidane
+바스티안 슈바인슈타이거|Bastian Schweinsteiger
+올레 군나르 솔샤르|Ole Gunnar Solskjaer
+미하엘 발락|Michael Ballack
+데니스 베르캄프|Dennis Bergkamp
+하비에르 사네티|Javier Zanetti
+프랭크 램파드|Frank Lampard
+티에리 앙리|Thierry Henry
+필립 람|Philipp Lahm
+캉테|Kante
+베컴|Beckham
+호날두|Ronaldo
+호나우두|Ronaldo
+호나우지뉴|Ronaldinho
+메시|Messi
+루니|Rooney
+긱스|Giggs
+스콜스|Scholes
+로이 킨|Keane
+칸토나|Cantona
+박지성|Jisung Park
+반 니스텔루이|v. Nistelrooy
+손흥민|Son
+이강인|Kang In Lee
+김민재|Min Jae Kim
+차범근|Cha
+안정환|J.H. Ahn
+이영표|Y.P. Lee
+기성용|Ki
+앙리|Henry
+베르캄프|Bergkamp
+제라드|Gerrard
+토레스|Torres
+오언|Owen
+살라|Salah
+램파드|Lampard
+드록바|Drogba
+테리|Terry
+졸라|Zola
+케인|Kane
+시어러|Shearer
+지단|Zidane
+피구|Figo
+라울|Raul
+카카|Kaka
+아드리아누|Adriano
+말디니|Maldini
+셰브첸코|Shevchenko
+피를로|Pirlo
+토티|Totti
+바티스투타|Batistuta
+델 피에로|Del Piero
+바조|Baggio
+사네티|Zanetti
+즐라탄|Ibrahimovic
+사비|Xavi
+이니에스타|Iniesta
+네이마르|Neymar Jr
+음바페|Mbappe
+홀란드|Haaland
+벨링엄|Bellingham
+레반도프스키|Lewandowski
+모드리치|Modric
+마라도나|Maradona`.split('\n').map(l=>l.split('|'));
+const P=s=>s.split(',').map(x=>x.split('|'));
+const BRANDS=P('아디다스|Adidas,나이키|Nike,엄브로|Umbro,퓨마|Puma|푸마,카파|Kappa,리복|Reebok,로또|Lotto,디아도라|Diadora,험멜|Hummel,뉴발란스|New Balance,언더아머|Under Armour,마크론|Macron,르꼬끄|Le Coq Sportif');
+const COMPS=P('챔스|UCL,프리미어리그|PL,월드컵|WC,유로|EURO'),GRADES=P('어센틱|Authentic,선수지급용|Player Issue,플레이어 버전|Player Version');
+const TYPES=P('트레이닝 저지|Training,바람막이 저지|Wind Breaker,자켓|Jacket,트랙 자켓 저지|Track Jacket'),NEWS=P('택채새상품|BNWT,미개봉 새상품|Brand New Sealed');
+const KIT={home:['홈','Home'],away:['원정','Away'],third:['써드','Third']};
+// 엑셀의 Brand~새상품? 열: [입력 이름, 열 제목, 사전]
+const PAIR=[['brand','Brand',BRANDS],['team','팀명',TEAMS],['comp','Comp',COMPS],['player','선수명',PLAYERS],['grade','grade',GRADES],['type','Type',TYPES],['fresh','새상품?',NEWS]];
+const COND={new:['새상품 (택 있음)','Brand new with tags'],mint:['새상품급','Like new'],good:['좋음','Good used condition'],used:['사용감 있음','Used, with visible signs of wear'],poor:['하자 있음','Used, with flaws (see notes)']};
+const PHR=`상태 매우 깔끔합니다 | Excellent, very clean condition
+약간의 사용감 있습니다 | Light signs of wear
+전체적으로 사용감 있습니다 | Signs of wear throughout
+마킹 약간의 갈라짐 있습니다 | Slight cracking on the print
+약간의 보풀 있습니다 | Light bobbling
+약간의 올 손상 있습니다 | Slight pulled threads
+작은 오염 있습니다 | Small stain
+변색 있습니다 | Some discolouration
+전면 스폰서 재부착입니다 | Front sponsor has been reapplied
+택 포함 새상품입니다 | Brand new with tags`;
+const DEF={
+bunjang:{title:'{상품명}',body:`▪︎ [ {상품명} ]
+▪︎ [ {영문상품명} ]
+
+▪︎ ₩{가격}
+
+• 직접 촬영한 제품 사진만 업로드합니다. 제품관련 및 추가사진 문의는 채팅 바랍니다
+• 정품 상품만 판매합니다
+
+▪︎ 총장 - {총장} cm
+▪︎ 가슴 - {가슴} cm
+
+{설명}
+
+ [ {품번} ]
+
+🌐 타 사이트 유도는 금지되어 있으며 번개장터에서는 수수료가 포함된 안전결제로만 판매합니다
+
+🌐 번개장터에 업로드되기전 판매되는 제품들은 번개장터에 업로드 되지 않습니다
+
+❗️ 별도의 문의사항 없으시면 채팅없이 안전결제 해주셔도 괜찮습니다 ❗️
+
+• FOOTBALLKITS_KR •`},
+ebay:{title:'{브랜드} {팀} {시즌} {대회} {골키퍼} {종류} {의류} {긴팔} {마킹} {등급} Size {사이즈} {새상품}',body:`▪︎ [ {영문상품명} ]
+
+- {달러}USD
+
+• Authentic Jerseys Only
+
+▪︎ Length - {총장} cm
+▪︎ Width - {가슴} cm
+
+{설명}
+
+[ {품번} ]
+
+• @FOOTBALLKITS_KR •
+
+-
+
+If you wish to purchase multiple items, please request a combined total to eliminate duplicate shipping charges.
+
+
+[ For Buyers in US]
+[ All items listed for sale are 100% authentic, and authenticity-related details and evidence are clearly provided in each listing for buyers to review.
+However, please be aware that shipments entering the United States may be subject to random customs inspections. In some cases, U.S. Customs may determine an item to be counterfeit and seize the shipment without providing a clear or specific reason for such a determination.
+We have no control over the inspection, classification, delay, or seizure of shipments by U.S. Customs. Therefore, we cannot accept any responsibility or liability for delays, seizures, or other issues arising from U.S. Customs inspections or decisions.
+By purchasing an item, the buyer acknowledges and accepts these potential risks associated with customs clearance in the United States.
+If you would prefer to use a safer and more reliable private courier service, please contact us before shipping so that we can arrange a different shipping method.]
+
+
+[ For Buyers in Brazil ]
+[ A CPF or CNPJ number is required for shipments to Brazil.
+Please provide your CPF or CNPJ number either in the purchase notes when placing your order or by sending it to us via message after purchase.
+Please note that your order may not be shipped without the required information. ]`},
+cafe:{title:'[판매] {상품명}',body:`▪︎ [ {상품명} ]
+▪︎ [ {영문상품명} ]
+
+▪︎ ₩{가격}
+
+• 제품관련 및 추가사진 문의는 채팅 바랍니다
+• 정품 상품만 판매합니다
+
+▪︎ 총장 - {총장} cm
+▪︎ 가슴 - {가슴} cm
+
+{설명}
+
+[ {품번} ]
+
+🔺 공식 판매처에서 직접 구매했거나 오피셜 네임셋, 패치를 직접 구매하지 않는 한 모두 자컷표기 합니다
+
+❗️ 별도의 문의사항 없으시면 채팅없이 안전결제 해주셔도 괜찮으며 수수료 때문에 계좌이체 원하시면 계좌드리겠습니다
+
+❗️ 노쇼가 많아 직거래 및 예약 일절 받지 않으며 예약금도 받지 않습니다`},
+site:{title:'',body:`{상품명}
+{영문상품명}
+
+▪︎ 총장 - {총장} cm
+▪︎ 가슴 - {가슴} cm
+
+{설명}
+
+[ {품번} ]`},
+insta:{title:'',body:`ㅤ 
+▪︎ [ {상품명} ]
+▪︎ [ {영문상품명} ]
+
+▪︎ ₩{가격}
+
+▪︎ 모든 제품은 웹사이트에서 구매 가능합니다
+
+• 정품 상품만 판매합니다
+• Authentic Jerseys Only
+
+▪︎ Length - {총장} cm
+▪︎ Width - {가슴} cm
+
+{설명}
+
+[ {품번} ]
+
+• @FOOTBALLKITS_KR •
+
+• www.footballkits.kr`}};
+const NT=k=>k==='insta'||k==='site';
+// 업로드하는 순서
+const CH=[['site','풋볼킷츠'],['insta','인스타그램'],['bunjang','번개장터'],['ebay','이베이'],['cafe','레사모']];
+const F=[...PAIR.flatMap(([k])=>[k,k+'En']),'season','gk','kit','sleeve','num','region','size','len','chest','price','usd','code','no','note','noteEn'];
+const EMPTY={...Object.fromEntries(F.map(k=>[k,''])),kit:'home',sleeve:'ss',region:'해외',phr:[],noteSrc:'',id:'',bj:'',bjAt:0,eb:'',ebAt:0};
+const nrm=s=>(s||'').toLowerCase().replace(/[\s.]/g,'');
+const CHO=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'],JUNG='ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ'.split(' '),JONG=',ㄱ,ㄲ,ㄱㅅ,ㄴ,ㄴㅈ,ㄴㅎ,ㄷ,ㄹ,ㄹㄱ,ㄹㅁ,ㄹㅂ,ㄹㅅ,ㄹㅌ,ㄹㅍ,ㄹㅎ,ㅁ,ㅂ,ㅂㅅ,ㅅ,ㅆ,ㅇ,ㅈ,ㅊ,ㅋ,ㅌ,ㅍ,ㅎ'.split(',');
+// 치는 중인 글자도 맞도록 자모로 풀어서 비교한다 (벸 → 베컴)
+const jamo=s=>[...nrm(s)].map(c=>{const n=c.charCodeAt(0)-44032;return n<0||n>11171?c:CHO[n/588|0]+JUNG[(n%588)/28|0]+JONG[n%28]}).join('');
+const latin=s=>/[a-z]/i.test(s)&&!/[가-힣]/.test(s);
+function season(s){
+ s=(s||'').trim();const n=s.replace(/[\s\-\/.~]/g,'');
+ if(!/^\d+$/.test(n))return[s,s];
+ const c=y=>(+y>40?'19':'20')+y,nx=(a,b)=>(+a+1)%100===+b;let a,b;
+ if(n.length===2)return[c(n),c(n)];
+ if(n.length===4){a=n.slice(0,2);b=n.slice(2);return n===s&&!nx(a,b)&&/^(19|20)/.test(n)?[n,n]:[a+'/'+b,a+'/'+b]}
+ if(n.length===6)return Array(2).fill(n.slice(2,4)+'/'+n.slice(4));
+ if(n.length===8)return Array(2).fill(n.slice(2,4)+'/'+n.slice(6));
+ return[s,s]}
+function split(p){const m=(p||'').trim().match(/^(.*?)\s*#?\s*(\d{1,3})?$/);return[m[1].trim(),m[2]||'']}
+function findTeam(s){const k=nrm(s);return k&&TEAMS.find(t=>t.some(x=>nrm(x)===k))}
+function english(kind,s,words){const k=nrm(s);if(!k)return'';
+ if(words[kind+':'+k])return words[kind+':'+k];
+ const t=PAIR.find(x=>x[0]===kind)[2].find(x=>x.some(y=>nrm(y)===k));
+ return t?t[1]:latin(s)?s.trim():''}
+// 예전에 저장한 상품도 새 칸에 맞춘다
+function norm(x,words){const d={...EMPTY,...x,phr:[...(x.phr||[])]};if(x.num===undefined)[d.player,d.num]=split(d.player);if(!KIT[d.kit])d.kit='';
+ for(const[k]of PAIR)if(d[k].trim()&&!d[k+'En'].trim())d[k+'En']=english(k,d[k],words);return d}
+// 채널 배율과 계산 가격. bj·eb는 직접 정한 가격, bjAt·ebAt은 정할 때의 계산값
+const RATES={bj:1.08,eb:1.22},calc=(n,r)=>Math.round(n*Math.round(r*10000)/10000);
+const inch=v=>{const n=parseFloat(v);return n?(n/2.54).toFixed(1):''};
+const parsePhr=t=>t.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]).map(x=>[x[0],x[1]||'']);
+const descs=(d,en,phr)=>[...d.phr.map(k=>en?(phr.find(x=>x[0]===k)||[])[1]:k),...(en?d.noteEn:d.note).split('\n')].map(x=>(x||'').trim().replace(/^-\s*/,'')).filter(Boolean);
+const won=d=>Number(d.price.replace(/\D/g,''))||0;
+function values(d,en,phr){
+ const i=en?1:0,g=k=>(en?d[k+'En']:d[k]).trim(),t=findTeam(d.team),team=g('team'),short=en?team:t&&t[2]||team;
+ const o={브랜드:g('brand'),팀:team,팀약칭:short,시즌:season(d.season)[i],대회:g('comp'),골키퍼:d.gk?['골키퍼','GK'][i]:'',종류:d.kit?KIT[d.kit][i]:'',긴팔:d.sleeve==='ls'?['긴팔','L/S'][i]:'',선수:g('player'),번호:d.num.trim(),등급:g('grade'),타입:g('type'),의류:g('type')||['유니폼','Shirt'][i],새상품:g('fresh'),
+  소매:d.sleeve==='ls'?['긴팔','Long sleeve'][i]:['반팔','Short sleeve'][i],사이즈:d.size.trim().toUpperCase(),표기:d.size.trim()?d.region:'',총장:d.len.replace(/cm/i,'').trim(),가슴:d.chest.replace(/cm/i,'').trim(),총장인치:inch(d.len),가슴인치:inch(d.chest),
+  설명:descs(d,en,phr).map(x=>'- '+x).join('\n\n'),가격:won(d)?won(d).toLocaleString('ko-KR'):'',달러:(d.usd.match(/[\d.]+/)||[''])[0],품번:d.no.trim(),상품번호:d.no.trim()};
+ o.마킹=[o.선수,o.번호].filter(Boolean).join(' ');o.태그=[short,o.선수,o.브랜드].filter(Boolean).map(x=>'#'+x.replace(/[\s.]/g,'')).join(' ');
+ const ORD=['브랜드','팀','시즌','대회','골키퍼','종류','긴팔','마킹','등급','타입'],join=(e,r)=>[...ORD.map(k=>e[k]),r&&o.표기,o.사이즈,e.새상품].filter(Boolean).join(' ');
+ o.상품명=join(o,!en);
+ if(en)o.영문상품명=lack(d).length?'':o.상품명;
+ else o.영문상품명=lack(d).length?'':join(values(d,true,phr),true);
+ return o}
+const lack=d=>PAIR.filter(([k])=>d[k].trim()&&!d[k+'En'].trim()).map(x=>x[1]);
+// 엑셀 판매글 탭의 입력칸
+function sheet(d){const k=values(d,false,[]),e=values(d,true,[]),t=descs(d,false,[]),o={E3:k.시즌,K3:k.번호,N3:[k.표기,k.사이즈].filter(Boolean).join(' '),E11:k.총장,E12:k.가슴,D14:t[0],D16:t[1],D18:t[2],D20:t.slice(3).join(' / '),D22:k.품번,price:won(d)};
+ for(const[c,f]of Object.entries({C:'브랜드',D:'팀',F:'대회',G:'골키퍼',H:'종류',I:'긴팔',J:'선수',L:'등급',M:'타입',O:'새상품'})){o[c+3]=k[f];o[c+4]=e[f]}return o}
+const R=/\{([^{}\n]+)\}/g;
+const fill=(s,v)=>s.replace(R,(m,k)=>k in v?v[k]:m);
+function title(t,v){if(!v.사이즈)t=t.replace(/(Size|사이즈)\s*\{사이즈\}/gi,'');return fill(t,v).replace(/\s+/g,' ').trim()}
+const body=(t,v)=>{const out=[];let cut=false;for(const l of t.split('\n')){
+ if([...l.matchAll(R)].some(m=>m[1]in v&&!v[m[1]])){cut=true;continue}
+ if(!l.trim()&&cut&&(!out.length||!out[out.length-1].trim())){cut=false;continue}
+ cut=false;out.push(fill(l,v))}return out.join('\n').trim()};
+function make(id,d,tpl,phr){
+ const en=id==='ebay',v=values(d,en,phr),w=[],t=title(tpl.title,v);
+ if(en){
+  if(d.note.trim()&&!d.noteEn.trim())w.push('추가 설명의 영어가 비어 있습니다.');
+  else if(d.noteEn.trim()&&d.noteSrc!==d.note)w.push('한글 설명이 바뀌었습니다. 영어 설명도 확인해 주세요.');
+  if(d.phr.some(k=>!(phr.find(x=>x[0]===k)||[])[1]))w.push('영어가 없는 설명 버튼은 빠졌습니다.');
+ }
+ if(en||/영문상품명/.test(tpl.title+tpl.body)){const m=lack(d);if(m.length)w.unshift(m.join(', ')+' 영어 이름이 없어 영문 상품명이 빠졌습니다.')}
+ return{title:t,body:body(tpl.body,v),warn:w.join('\n')}}
+if(typeof document==='undefined'){module.exports={jamo,season,split,make,english,norm,sheet,DEF,PHR,parsePhr}}else{
+// 화면 ------------------------------------------------------------------
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SAMPLE={...EMPTY,brand:'나이키',brandEn:'Nike',team:'브라질',teamEn:'Brazil',season:'02/04',kit:'away',player:'호나우지뉴',playerEn:'Ronaldinho',num:'11',size:'M',len:'75',chest:'54',price:'94000',usd:'',code:'BRA0204018',note:'중단부와 최하단 올 풀림 있습니다\n메쉬부분 보풀 있습니다\n품번택 지워졌습니다',noteEn:'Pulled threads at the middle and bottom hem\nBobbling on the mesh areas\nProduct code tag is faded',sample:true};SAMPLE.noteSrc=SAMPLE.note;
+// 이 브라우저의 localStorage에 저장한다. 다른 탭과 겹치지 않게 쓸 때마다 다시 읽는다
+let hist={};
+const KEY='fk-data',subs={},readAll=()=>({items:{},words:{},config:{},hist:{},...JSON.parse(localStorage.getItem(KEY)||'{}')});
+const tell=(a=readAll())=>{hist=a.hist;for(const c in subs)subs[c]({docs:Object.entries(a[c]).map(([id,v])=>({id,data:()=>v}))})};
+const write=(fn,quiet)=>{const a=readAll();fn(a);a.saved=Math.max(Date.now(),(a.saved||0)+1);localStorage.setItem(KEY,JSON.stringify(a));quiet||tell(a);sync()};
+const store={collection:c=>({onSnapshot(f,bad){subs[c]=f;try{f({docs:Object.entries(readAll()[c]).map(([id,v])=>({id,data:()=>v}))})}catch{bad()}}}),doc:p=>{const[c,i]=p.split('/');return{set:async v=>write(a=>{a[c][i]=v}),delete:async()=>write(a=>{delete a[c][i]})}}};
+addEventListener('storage',e=>{if(e.key===KEY)tell()});
+// 고른 폴더의 파일에도 같은 내용을 저장한다. saved: 마지막으로 바뀐 시각, synced: 파일과 마지막으로 맞춘 시각
+const FILE='판매글 데이터.json',COLS=['items','words','config','hist'];
+let dir=null,linked=false,busy=false,again=false;
+const idb=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('fk',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('h',mode),x=fn(t.objectStore('h'));t.oncomplete=()=>{q.result.close();ok(x.result)};t.onerror=t.onabort=()=>{q.result.close();no(t.error)}}});
+const dirUI=(msg,bad)=>{const b=$('dir');b.hidden=!window.showDirectoryPicker;b.textContent=linked?'폴더 바꾸기':dir?'폴더 다시 연결':'폴더에 저장하기';b.className=dir&&!linked?'req':'';$('dirS').textContent=msg||(b.hidden?'이 브라우저에만 저장됩니다.':linked?`“${dir.name}” 폴더에 저장 중`:dir?'누르면 폴더 저장을 이어갑니다.':'지금은 이 브라우저에만 저장됩니다.');$('dirS').style.color=bad?'var(--warn)':''};
+const mix=(old,now)=>{const o={};for(const c of COLS)o[c]={...old[c],...now[c]};for(const k of new Set([...Object.keys(old.hist||{}),...Object.keys(now.hist||{})]))o.hist[k]=[...new Set([...(now.hist?.[k]||[]),...(old.hist?.[k]||[])])];return o};
+async function sync(){if(!linked)return;if(busy){again=true;return}busy=true;
+ try{do{again=false;const txt=await dir.getFileHandle(FILE).then(h=>h.getFile()).then(f=>f.text(),e=>{if(e.name==='NotFoundError')return'';throw e});
+   let f=null;if(txt.trim()){try{f=JSON.parse(txt)}catch{}if(!f||typeof f!=='object'||!f.items||typeof f.items!=='object')throw Object.assign(Error(),{name:'BadFile'})}
+   let a=readAll();const own=a.saved?a.saved!==a.synced||(f?.saved||0)<a.saved:COLS.some(c=>Object.keys(a[c]).length);
+   if(f&&f.saved!==a.synced){a=own?{...((f.saved||0)>(a.saved||0)?mix(a,f):mix(f,a)),saved:Math.max(Date.now(),(f.saved||0)+1)}:{...f,synced:f.saved};localStorage.setItem(KEY,JSON.stringify(a));tell(a)}
+   if(!f||a.saved!==f.saved){if(!a.saved)a.saved=Date.now();const{synced,...out}=a,w=await(await dir.getFileHandle(FILE,{create:true})).createWritable();await w.write(JSON.stringify(out,null,1));await w.close();
+    const n=readAll();if(!n.saved)n.saved=a.saved;n.synced=a.saved;localStorage.setItem(KEY,JSON.stringify(n));if(n.saved!==a.saved)again=true}
+  }while(again);dirUI()}
+ catch(e){linked=false;if(e.name==='NotFoundError'||e.name==='BadFile')dir=null;dirUI(e.name==='BadFile'?`“${FILE}” 파일을 읽을 수 없어 폴더 저장을 멈췄습니다. 파일은 그대로 두었으니 파일을 치우거나 다른 폴더를 골라 주세요.`:e.name==='NotFoundError'?'폴더를 찾지 못했습니다. 다시 골라 주세요.':'폴더에 저장하지 못했습니다. 다시 연결해 주세요.',true)}
+ busy=false}
+async function relink(){if(!dir||linked)return;try{if(await dir.requestPermission({mode:'readwrite'})==='granted'){linked=true;await sync()}}catch{}}
+$('dir').onclick=async()=>{if(dir&&!linked){await relink();if(linked||!dir)return}
+ else try{const n=await showDirectoryPicker({mode:'readwrite',id:'footballkits'});dir=n;linked=true;const a=readAll();delete a.synced;localStorage.setItem(KEY,JSON.stringify(a));try{await idb('readwrite',s=>s.put(n,'dir'))}catch{say('이 브라우저는 폴더를 기억하지 못해 열 때마다 골라야 합니다.')}await sync();if(linked)say(`“${n.name}” 폴더의 “${FILE}”에 저장합니다.`)}catch(e){if(e.name!=='AbortError')say('이 폴더는 쓸 수 없습니다. 다른 폴더를 골라 주세요.')}};
+addEventListener('focus',()=>sync());
+const down=(name,data)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+// 저장한 적 있는 값을 칸마다 최근 순으로 기억한다
+const HF=[...PAIR.flatMap(([k])=>[k,k+'En']),'season','num','size','len','chest','no','price','usd','code','note','noteEn'];
+// 누르면 고를 수 있는 값을 모두 펼치는 칸
+const OPT=['brand','comp','grade','type','size','fresh'],isOpt=k=>OPT.includes(k.replace(/En$/,''));
+const learnTo=(a,x)=>{for(const k of HF){const raw=String(x[k]||''),vs=(k==='note'||k==='noteEn'?raw.split('\n'):[k==='season'?season(raw)[0]:raw]).map(v=>v.trim()).filter(Boolean);if(vs.length)a.hist[k]=[...new Set([...vs,...(a.hist[k]||[])])].slice(0,1000)}};
+let d={...SAMPLE},words={},conf={},items=[],db=null,ready=false,undo=null,tm;
+try{const s=JSON.parse(localStorage.getItem('fk-draft'));if(s)d={...norm(s,{}),sample:s.sample}}catch{}
+// 저장한 양식이 품번 줄만 없는 예전 기본 양식이면 새 기본 양식을 쓴다
+const tpl=id=>conf[id]&&conf[id].body!==DEF[id].body.replace('\n\n[ {품번} ]','')?conf[id]:DEF[id],rates=()=>({...RATES,...conf.rates}),phr=()=>parsePhr(conf.phrases?conf.phrases.text:PHR);
+const say=(s,f)=>{const m=$('msg');m.firstChild.textContent=s;undo=f;m.lastChild.hidden=!f;m.hidden=false;clearTimeout(tm);tm=setTimeout(()=>m.hidden=true,f?7000:2500)};
+const sug=$('sug');let sEl=null,sOn=-1,sQ='',sL=[],sBusy=false,comp=false;
+const shut=()=>{sug.hidden=true;sEl=null;sOn=-1};
+const lineAt=el=>{if(el.tagName!=='TEXTAREA')return[0,el.value.length];const p=el.selectionStart,s=el.value.lastIndexOf('\n',p-1)+1,e=el.value.indexOf('\n',p);return[s,e<0?el.value.length:e]};
+const place=()=>{if(!sEl)return;const b=sEl.getBoundingClientRect(),w=Math.min(Math.max(b.width,220),innerWidth-16),below=innerHeight-b.bottom;sug.style.width=w+'px';sug.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px';const up=below<160&&b.top>below;sug.style.maxHeight=Math.min(260,(up?b.top:below)-8)+'px';sug.style.top=up?'auto':b.bottom+2+'px';sug.style.bottom=up?innerHeight-b.top+2+'px':'auto'};
+const mark=()=>[...sug.children].forEach((x,i)=>{x.classList.toggle('on',i===sOn);x.setAttribute('aria-selected',i===sOn);if(i===sOn)x.scrollIntoView({block:'nearest'})});
+function suggest(el,all){const k=el.id;if(!HF.includes(k))return shut();const[s,e]=lineAt(el),q=el.value.slice(s,e),jq=jamo(q);if(!jq&&!all)return shut();
+ const en=k.endsWith('En'),p=PAIR.find(x=>x[0]===(en?k.slice(0,-2):k)),mine=hist[k]||[],dict=p?p[2].flatMap(t=>en?[t[1]]:t.filter((x,i)=>i!==1&&x)):k==='size'?['S','M','L','XL','XXL']:k==='note'||k==='noteEn'?phr().map(x=>x[k==='note'?0:1]).filter(Boolean):[];
+ const full=all&&isOpt(k),l=full?[...new Set([...(p&&!en?p[2].map(t=>t[0]):dict),...mine])].slice(0,100):[...new Set([...mine,...dict])].filter(x=>jamo(x).startsWith(jq)&&x!==q).slice(0,100);
+ if(full&&q&&!en&&!el.required)l.push('');
+ if(!l.length)return shut();if(sEl!==el||sQ!==q)sOn=-1;sEl=el;sQ=q;sL=l;
+ sug.innerHTML=l.map((x,i)=>`<div role="option" data-i="${i}"${full&&x&&x===q?' class="cur"':''}><span>${x?esc(x):'비우기'}</span>${p&&!en&&x?`<span class="sm">${esc(english(k,x,words))}</span>`:''}${mine.includes(x)?`<button type="button" tabindex="-1" data-f="${i}" aria-label="${esc(x)} 목록에서 지우기">×</button>`:''}</div>`).join('');sug.hidden=false;place();mark()}
+function pick(i){const el=sEl,v=sL[i];if(!el)return;sBusy=true;if(comp){el.blur();el.focus()}const[s,e]=lineAt(el);el.value=el.value.slice(0,s)+v+el.value.slice(e);el.setSelectionRange(s+v.length,s+v.length);
+ el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));sBusy=false;shut()}
+$('form').addEventListener('compositionstart',()=>comp=true);$('form').addEventListener('compositionend',()=>comp=false);
+$('form').addEventListener('keydown',e=>{const el=e.target;if(!HF.includes(el.id))return;const open=!sug.hidden&&sEl===el;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!open){if(e.key==='ArrowDown'&&el.tagName!=='TEXTAREA'){e.preventDefault();suggest(el,true)}return}e.preventDefault();const n=sL.length;sOn=e.key==='ArrowDown'?(sOn+1)%n:(sOn<=0?n:sOn)-1;mark()}
+ else if(e.key==='Enter'&&open&&sOn>=0&&!e.isComposing){e.preventDefault();pick(sOn)}
+ else if(e.key==='Escape'&&open){e.preventDefault();shut()}
+ else if(e.key==='Tab'&&open&&sOn>=0&&!e.isComposing)pick(sOn)});
+$('form').addEventListener('click',e=>{if(e.target.tagName==='INPUT'&&isOpt(e.target.id))suggest(e.target,true)});
+$('form').addEventListener('keyup',e=>{if(e.key==='Tab'&&e.target.tagName==='INPUT'&&isOpt(e.target.id))suggest(e.target,true)});
+$('form').addEventListener('focusout',()=>{if(!sBusy)shut()});
+sug.addEventListener('mousedown',e=>e.preventDefault());
+sug.onclick=e=>{const f=e.target.dataset.f,o=e.target.closest('[data-i]');if(f!==undefined){const v=sL[f],el=sEl;try{write(a=>{a.hist[el.id]=(a.hist[el.id]||[]).filter(x=>x!==v)});suggest(el,true)}catch{say('지우지 못했습니다.')}}else if(o)pick(+o.dataset.i)};
+addEventListener('scroll',e=>{if(e.target!==sug)place()},true);addEventListener('resize',place);
+$('msg').lastChild.onclick=()=>{undo&&undo();$('msg').hidden=true};
+const col={season:`<input id="season" placeholder="02/04"><output id="seasonO"></output>`,gk:`<select id="gk"><option value=""><option value="1">골키퍼</select><output id="gkO"></output>`,kit:`<select id="kit"><option value="home">홈<option value="away">원정<option value="third">써드<option value=""></select><output id="kitO"></output>`,sleeve:`<select id="sleeve"><option value="ss"><option value="ls">긴팔</select><output id="sleeveO"></output>`,num:`<input id="num" inputmode="numeric"><output id="numO"></output>`,size:`<div class="two"><select id="region" aria-label="사이즈 표기"><option>해외<option>국내<option value="">없음</select><input id="size"></div><output id="sizeO"></output>`};
+$('cols').innerHTML=[['brand'],['team'],['season','Season'],['comp'],['gk','gk'],['kit','Home'],['sleeve','Sleeve'],['player'],['num','Num'],['grade'],['type'],['size','Size'],['fresh']].map(([k,t])=>{const p=PAIR.find(x=>x[0]===k),n=p?p[1]:t;return`<div><b>${n}</b>${p?`<input id="${k}" aria-label="${n} 한글"><input id="${k}En" aria-label="${n} 영어" placeholder="영어">`:col[k]}</div>`}).join('');
+for(const k of['season','gk','kit','sleeve','num','size'])if(k!=='size')$(k).setAttribute('aria-label',k);
+// 필수 칸: 노란색. 비어 있어도 저장은 된다
+const REQ=[['brand','Brand'],['brandEn','Brand 영어'],['team','팀명'],['teamEn','팀명 영어'],['season','Season'],['kit','Home'],['size','Size'],['len','총장'],['chest','가슴'],['price','가격(원)'],['usd','가격(달러)']];
+REQ.forEach(([k])=>$(k).required=true);OPT.forEach(k=>$(k).classList.add('opt'));
+// Tab: 한글 줄을 오른쪽으로 → 실측·가격·설명 → 저장 → 영어 줄
+['brand','team','season','comp','gk','kit','sleeve','player','num','grade','type','region','size','fresh','len','chest','no','price','usd','code','note','noteEn','save',...PAIR.map(x=>x[0]+'En')].forEach((k,i)=>$(k).tabIndex=i+1);
+$('outs').innerHTML=CH.map(([k,n])=>`<article><div class="row"><h2>${n}</h2><span class="sm" id="${k}N"></span><span class="row sp" style="padding:0">${NT(k)?'':`<button type="button" data-c="${k}T">제목 복사</button>`}<button type="button" class="y" data-c="${k}B">본문 복사</button></span></div><div class="ttl" id="${k}T"></div><p class="warn" id="${k}W"></p><pre id="${k}B" tabindex="0"></pre></article>`).join('');
+const draw=()=>{const ev=values(d,true,[]);for(const[k,f]of[['season','시즌'],['gk','골키퍼'],['kit','종류'],['sleeve','긴팔'],['num','번호']])$(k+'O').textContent=ev[f];$('sizeO').textContent=[values(d,false,[]).표기,ev.사이즈].filter(Boolean).join(' ');$('cur').textContent=d.sample?'예시 입력 상태':d.id?'저장한 상품 수정 중':'새 상품';document.querySelectorAll('#list tr').forEach(t=>t.classList.toggle('on',t.dataset.o===d.id));
+ for(const[k]of CH){const o=make(k,d,tpl(k),phr());if(NT(k)){$(k+'B').textContent=o.body;$(k+'W').textContent=o.warn;$(k+'T').textContent='제목 없음';continue}$(k+'T').textContent=o.title;$(k+'B').textContent=o.body;$(k+'W').textContent=o.warn;$(k+'N').textContent=o.title.length+'자'}
+ $('save').textContent=d.id?'수정 저장':'저장'};
+const keep=()=>{try{localStorage.setItem('fk-draft',JSON.stringify(d))}catch{}};
+const chips=()=>{const l=phr(),x=d.phr.filter(k=>!l.some(p=>p[0]===k)).map(k=>[k]);$('chips').innerHTML=[...l,...x].map(p=>`<button type="button" data-p="${esc(p[0])}" aria-pressed="${d.phr.includes(p[0])}">${esc(p[0])}</button>`).join('')};
+const show=()=>{for(const k of F)$(k).value=d[k];chips();draw()};
+$('form').onsubmit=e=>e.preventDefault();
+$('form').addEventListener('input',e=>{const k=e.target.id;if(!F.includes(k))return;d[k]=e.target.value;d.sample=false;
+ if(PAIR.some(x=>x[0]===k))$(k+'En').value=d[k+'En']=english(k,d[k],words);
+ if(k==='noteEn')d.noteSrc=d.note;
+ keep();draw();if(!sBusy)suggest(e.target)});
+// 직접 고친 영어 이름은 기억한다
+$('form').addEventListener('change',e=>{const k=e.target.id;if(!PAIR.some(x=>x[0]+'En'===k))return;
+ const kind=k.slice(0,-2),ko=d[kind],en=d[k].trim();if(!nrm(ko)||!en||english(kind,ko,words)===en)return;
+ const key=kind+':'+nrm(ko);words[key]=en;
+ if(db)db.doc('words/'+[...key].map(c=>c.codePointAt(0).toString(16)).join('-')).set({key,en}).then(()=>say('영어 이름을 기억했습니다.'),()=>say('영어 이름을 저장하지 못했습니다.'))});
+$('chips').onclick=e=>{const p=e.target.dataset.p;if(!p)return;d.phr=d.phr.includes(p)?d.phr.filter(x=>x!==p):[...d.phr,p];e.target.setAttribute('aria-pressed',d.phr.includes(p));keep();draw()};
+// el: 자동 복사가 막혔을 때 선택해 줄 곳
+const copy=async(s,done,el)=>{try{await navigator.clipboard.writeText(s);say(done)}catch{const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();if(ok)return say(done);if(el)getSelection().selectAllChildren(el);say(el?'자동 복사가 막혔습니다. 선택된 글을 직접 복사해 주세요.':'자동 복사가 막혔습니다. 열기를 누른 뒤 위에서 복사해 주세요.')}};
+$('outs').onclick=e=>{const c=e.target.dataset.c;if(c)copy($(c).textContent,'복사했습니다.',$(c))};
+$('new').onclick=()=>{const o=d;d={...EMPTY,phr:[]};keep();show();$('brand').focus();say('입력칸을 비웠습니다.',()=>{d=o;keep();show()})};
+$('save').onclick=async()=>{setTimeout(relink);if(!db)return say('저장소에 연결되지 않아 저장할 수 없습니다.');if(!d.team.trim())return say('팀명을 먼저 입력해 주세요.');
+ const cur=d,id=cur.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),{sample,...x}=cur;$('save').disabled=true;
+ try{await db.doc('items/'+id).set({...x,id,at:Date.now()});cur.id=id;write(a=>learnTo(a,cur));keep();draw();const no=REQ.filter(([k])=>!String(cur[k]).trim()).map(x=>x[1]);say('저장했습니다.'+(no.length?' 빈 필수 칸: '+no.join(', '):''))}catch{say('저장하지 못했습니다. 다시 시도해 주세요.')}$('save').disabled=false};
+const SHORT={insta:'인스타',bunjang:'번장'};
+let shown=[],tpls=null;
+const CNM={bj:'번장',eb:'이베이'},cost=(x,k)=>won(x)?calc(won(x),rates()[k]):0,stale=(x,k)=>!!x[k]&&x[k+'At']!==cost(x,k);
+const priceBox=(x,k)=>{const n=cost(x,k),f=m=>(m*1000).toLocaleString('ko-KR');return`<div class="pz${stale(x,k)?' old':''}" data-id="${esc(x.id)}" data-k="${k}"><input inputmode="numeric" aria-label="${CNM[k]} 가격" placeholder="정하기" value="${x[k]?Number(x[k]).toLocaleString('ko-KR'):''}"${stale(x,k)?' title="가격을 정한 뒤 원 가격이나 배율이 바뀌었습니다"':''}>${n?`<button type="button" tabindex="-1" data-v="${Math.floor(n/1000)*1000}" title="천 원 단위로 내림">↓ ${f(Math.floor(n/1000))}</button><button type="button" tabindex="-1" data-v="${Math.ceil(n/1000)*1000}" title="천 원 단위로 올림">↑ ${f(Math.ceil(n/1000))}</button>`:''}</div>`};
+// 표에서 정한 가격 저장. 입력 중인 칸이 사라지지 않게 표를 다시 그리지 않는다
+function setPrice(box,raw){const{id,k}=box.dataset,v=String(raw).replace(/\D/g,'').replace(/^0+/,''),it=items.find(x=>x.id===id),inp=box.querySelector('input');if(!it)return;
+ const at=v?cost(it,k):0;try{write(a=>{if(a.items[id])Object.assign(a.items[id],{[k]:v,[k+'At']:at})},true)}catch{return say('저장하지 못했습니다.')}
+ for(const x of[it,...(d.id===id?[d]:[])])Object.assign(x,{[k]:v,[k+'At']:at});keep();inp.value=v?Number(v).toLocaleString('ko-KR'):'';box.classList.remove('old');inp.removeAttribute('title')}
+const list=()=>{const q=nrm($('q').value),l=shown=items.filter(x=>!q||nrm([x.code,x.no,x.season,season(x.season)[0],x.size,x.note,...PAIR.flatMap(([k])=>[x[k],x[k+'En']])].join(' ')).includes(q));
+ if(ready)$('state').textContent=!items.length?'아직 저장한 상품이 없습니다.':l.length?(q?l.length+' / ':'')+items.length+'개':'검색 결과가 없습니다.';
+ const rt=rates();for(const k in RATES)if(document.activeElement!==$('r-'+k))$('r-'+k).value=rt[k];
+ $('list').innerHTML=l.map(x=>{const v=values(x,false,[]),n=won(x),td=(a,c)=>a.map(t=>`<td${c?` class="${c}"`:''}>${esc(t)}</td>`).join('');
+  return`<tr data-o="${esc(x.id)}"${x.id===d.id?' class="on"':''}><td><button type="button" data-o="${esc(x.id)}">열기</button> <button type="button" data-p="${esc(x.id)}">복제</button> <button type="button" data-x="${esc(x.id)}">삭제</button></td>${td([x.code])}${td([v.상품명],'nm')}${td([v.가격],'n')}${['bj','eb'].map(k=>`<td class="n g">${n?calc(n,rt[k]).toLocaleString('ko-KR'):''}</td><td>${priceBox(x,k)}</td>`).join('')}<td><div class="cp">${CH.map(([k,n])=>`<button type="button" data-t="${k}" data-id="${esc(x.id)}">${SHORT[k]||n}</button>`).join('')}</div></td></tr>`}).join('');
+ $('exp').disabled=!l.length;$('exp').textContent=q&&l.length?'검색된 '+l.length+'개 Numbers로 내보내기':'Numbers로 내보내기'};
+// 원본 Cost 탭의 줄. 번개·Ebay 열은 표에서 정한 가격
+const line=x=>{const t=k=>make(k,x,tpl(k),phr()).body,n=won(x);
+ return{1:x.code.trim(),3:t('site'),4:t('insta'),5:t('bunjang'),6:t('cafe'),7:n?String(n):'',8:x.bj,9:x.eb}};
+$('exp').onclick=async()=>{const b=$('exp'),l=[...shown];b.disabled=true;b.textContent='만드는 중';
+ try{tpls=tpls||JSON.parse($('tpl').textContent);
+  const a=new Date(),day=a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-'+String(a.getDate()).padStart(2,'0'),N=FKNumbers.ROWS,fs=[],main=d.sample||!d.team.trim()?l[0]:d;
+  for(let i=0;i<l.length;i+=N)fs.push(['판매글 '+day+(l.length>N?' '+(i/N+1):'')+'.numbers',FKNumbers.build(tpls,sheet(main),l.slice(i,i+N).map(line),{10:1.035,11:rates().bj,12:rates().eb})]);
+  if(fs.length===1)down(fs[0][0],fs[0][1]);else down('판매글 '+day+'.zip',FKNumbers.zip(fs));say(l.length+'개를 내보냈습니다.'+(l.some(x=>won(x)&&(!x.bj||!x.eb))?' 번장·이베이 가격을 안 정한 상품은 그 칸이 비어 있습니다.':'')+(fs.length>1?' 35개씩 나눠 zip에 담았습니다.':''))}
+ catch{say('Numbers 파일을 만들지 못했습니다.')}
+ list()};
+$('q').oninput=list;
+$('bak').onclick=()=>{try{const a=new Date(),p=n=>String(n).padStart(2,'0');down('판매글 백업 '+a.getFullYear()+'-'+p(a.getMonth()+1)+'-'+p(a.getDate())+'.json',JSON.stringify(readAll()));say('백업 파일을 저장했습니다.')}catch{say('백업하지 못했습니다.')}};
+$('res').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const b=JSON.parse(await f.text()),ok=x=>x&&typeof x==='object'&&!Array.isArray(x);if(!ok(b)||!ok(b.items)||!Object.values(b.items).every(x=>ok(x)&&typeof x.team==='string'))throw 0;
+  const old=localStorage.getItem(KEY)||'{}';write(a=>{for(const c of['items','words','config'])if(ok(b[c]))Object.assign(a[c],b[c]);
+   for(const k of HF)if(ok(b.hist)&&Array.isArray(b.hist[k]))a.hist[k]=[...new Set([...(a.hist[k]||[]),...b.hist[k].map(String)])];
+   if(!ok(b.hist))Object.values(b.items).forEach(x=>learnTo(a,norm(x,{})))});
+  say('상품 '+Object.keys(b.items).length+'개를 불러왔습니다.',()=>{const o=JSON.parse(old);words={};write(a=>{for(const c of COLS)a[c]=o[c]||{}})})}
+ catch{say('백업 파일을 읽지 못했습니다.')}};
+$('list').addEventListener('change',e=>{const b=e.target.closest('.pz');if(b)setPrice(b,e.target.value)});
+$('list').addEventListener('keydown',e=>{const b=e.target.closest('.pz');if(!b||e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();setPrice(b,e.target.value);const all=[...document.querySelectorAll(`.pz[data-k=${b.dataset.k}] input`)],nx=all[all.indexOf(e.target)+1];if(nx){nx.focus();nx.select()}else e.target.blur()});
+document.querySelector('thead').addEventListener('change',e=>{const k=e.target.dataset.r,v=Number(e.target.value);if(!k)return;if(!(v>0&&v<=100)){e.target.value=rates()[k];return say('배율은 1.08처럼 숫자로 적어 주세요.')}
+ try{write(a=>{a.config.rates={...a.config.rates,[k]:Math.round(v*10000)/10000}});list();say('배율을 바꿨습니다.')}catch{say('저장하지 못했습니다.')}});
+$('list').onclick=async e=>{const pz=e.target.closest('.pz');if(pz){if(e.target.dataset.v)setPrice(pz,e.target.dataset.v);return}
+ if(e.target.closest('.cp')){const{t:k,id}=e.target.dataset,x=items.find(i=>i.id===id);if(x){const o=make(k,x,tpl(k),phr());await copy(o.body,CH.find(c=>c[0]===k)[1]+' 글을 복사했습니다.'+(o.warn?' '+o.warn:''))}return}
+ const b=e.target.closest('button')||e.target.closest('tr');if(!b)return;const{o,p:cp,x}=b.dataset,it=items.find(i=>i.id===(o||cp||x));if(!it)return;
+ if(!x){const prev=d;d={...norm(it,words),...(cp?{id:'',no:'',code:'',bj:'',bjAt:0,eb:'',ebAt:0}:{})};keep();show();scrollTo(0,0);say(cp?'복제했습니다. 고친 뒤 저장하세요.':'불러왔습니다.',()=>{d=prev;keep();show()})}
+ else try{await db.doc('items/'+x).delete();if(d.id===x){d.id='';keep();draw()}say('삭제했습니다.',()=>db.doc('items/'+x).set({...it}).catch(()=>say('되돌리지 못했습니다.')))}catch{say('삭제하지 못했습니다.')}};
+// 양식 편집
+$('sets').innerHTML=CH.map(([k,n])=>`<section data-k="${k}"><h2>${n}</h2><label${NT(k)?' hidden':''}>제목<input id="${k}Ti"></label><label>본문<textarea id="${k}Bi" rows="12"></textarea></label><div class="row"><button type="button" data-s class="y" disabled>양식 저장</button><button type="button" data-r>기본 양식 불러오기</button></div></section>`).join('')+`<section data-k="phrases"><h2>자주 쓰는 설명</h2><label>한 줄에 하나씩, 한글 | 영어<textarea id="phrasesBi" rows="14"></textarea></label><div class="row"><button type="button" data-s class="y" disabled>설명 저장</button><button type="button" data-r>기본 설명 불러오기</button></div></section>`;
+const dirty=new Set();
+const put=(k,c)=>{if(k==='phrases')$('phrasesBi').value=c?c.text:PHR;else{$(k+'Ti').value=(c||DEF[k]).title;$(k+'Bi').value=(c||DEF[k]).body}};
+const sets=()=>[...CH.map(x=>x[0]),'phrases'].forEach(k=>dirty.has(k)||put(k,conf[k]));
+$('sets').oninput=e=>dirty.add(e.target.closest('section').dataset.k);
+$('sets').onclick=async e=>{const s=e.target.closest('section'),k=s&&s.dataset.k;
+ if('r'in e.target.dataset){put(k);dirty.add(k);say('기본값을 불러왔습니다. 저장을 눌러야 적용됩니다.')}
+ if('s'in e.target.dataset){const c=k==='phrases'?{text:$('phrasesBi').value}:{title:$(k+'Ti').value,body:$(k+'Bi').value};
+  try{await db.doc('config/'+k).set(c);conf[k]=c;dirty.delete(k);chips();draw();say('저장했습니다.')}catch{say('저장하지 못했습니다.')}}};
+sets();show();
+const off=()=>{$('state').textContent='이 브라우저에서는 저장할 수 없습니다. 글 만들기와 복사는 쓸 수 있습니다.'};
+{db=store;dirUI();
+ if(window.showDirectoryPicker)idb('readonly',s=>s.get('dir')).then(async x=>{if(!x||dir)return;dir=x;if(await x.queryPermission({mode:'readwrite'})==='granted'){linked=true;await sync()}else dirUI()}).catch(()=>{});
+ try{const a=readAll();hist=a.hist;if(!Object.keys(hist).length&&Object.keys(a.items).length)write(a=>Object.values(a.items).sort((x,y)=>x.at-y.at).forEach(x=>learnTo(a,norm(x,a.words))))}catch{}
+ db.collection('items').onSnapshot(s=>{ready=true;items=s.docs.map(q=>norm(q.data(),words)).sort((a,b)=>b.at-a.at);list()},off);
+ db.collection('words').onSnapshot(s=>{for(const q of s.docs){const w=q.data();words[w.key]=w.en}},()=>{});
+ db.collection('config').onSnapshot(s=>{conf={};for(const q of s.docs)conf[q.id]=q.data();sets();chips();draw();list();document.querySelectorAll('[data-s]').forEach(b=>b.disabled=false)},()=>{})}
+}}
+</script></body></html>
