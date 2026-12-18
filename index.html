@@ -33,8 +33,9 @@ pre{margin:0;padding:6px 8px;font:inherit;white-space:pre-wrap;overflow-wrap:any
 table{border-collapse:collapse;width:100%;min-width:1250px}th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 th{position:sticky;top:0;background:var(--soft);color:var(--mute);font-weight:500}
 th input{display:inline-block;width:56px;min-height:26px;margin:0 0 0 2px;text-align:right}.g{background:#e7ecfb}tbody tr:hover .g,tr.on .g{background:#dbe3fa}
-.pz{display:flex;gap:3px;align-items:center}.pz input{width:76px;margin:0;text-align:right;font-weight:600}.pz button{padding:3px 6px}.pz.old input{border-color:var(--warn);color:var(--warn)}
 .cp{display:flex;gap:3px}.cp button{padding:3px 7px}
+td.b{font-weight:600}th.c,td.c{text-align:center}.cp{justify-content:center}
+.mv{cursor:grab;color:var(--mute);padding:0 4px 0 0;user-select:none}td button[data-u],td button[data-w]{padding:2px 5px;font-size:11px}#list tr.drag{opacity:.4}#list tr.to td{box-shadow:inset 0 -3px 0 var(--act)}#list tr.to.up td{box-shadow:inset 0 3px 0 var(--act)}
 td.nm{white-space:normal;min-width:150px;line-height:1.3}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tbody tr{cursor:pointer}tbody tr:hover,tr.on{background:var(--soft)}tr.on td:first-child{font-weight:700;color:#1740d1}
@@ -42,6 +43,8 @@ details{padding:6px 10px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sets section{display:grid;gap:6px;align-content:start}
 input.opt{padding-right:18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23666'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center}
 #sug .cur span:first-child{font-weight:700}#sug .cur span:first-child::after{content:' ✓'}
+#phrDlg{width:min(760px,94vw);max-height:86vh;border:1px solid var(--line);border-radius:4px;padding:14px}#phrDlg::backdrop{background:#0004}#phrDlg h2{margin-bottom:4px}
+#phrRows{display:grid;gap:4px;margin:10px 0;max-height:60vh;overflow-y:auto}.pr{display:grid;grid-template-columns:18px 1fr 1fr 30px;gap:4px;align-items:center}.pr input{margin:0}.pr .mv{text-align:center}
 #sug{position:fixed;z-index:8;max-height:260px;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:3px;box-shadow:0 4px 14px #0003}
 #sug div{display:flex;align-items:center;gap:10px;padding:0 0 0 8px;min-height:30px;cursor:pointer}#sug div span:first-child{flex:1;overflow-wrap:anywhere}#sug div.on{background:var(--act);color:#fff}#sug div.on .sm{color:#fff}#sug button{border:0;background:transparent;color:inherit;padding:3px 9px}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#15171c;color:#fff;border:1px solid #fff;padding:6px 12px;border-radius:3px;max-width:92vw;display:flex;gap:10px;align-items:center;z-index:9}#msg button{background:transparent}
@@ -64,18 +67,20 @@ input.opt{padding-right:18px;background-image:url("data:image/svg+xml,%3Csvg xml
   <label>가격 (원)<input id="price" inputmode="numeric"></label>
   <label>가격 (달러)<input id="usd" inputmode="decimal"></label>
   <label>코드<input id="code" placeholder="BRA0204018"></label>
-  <div class="f w6">자주 쓰는 설명<div class="row" id="chips"></div></div>
+  <div class="f w6">자주 쓰는 설명 <button type="button" id="phrEd" style="padding:0 6px;min-height:22px;font-size:12px">직접 작성·고치기</button><div class="row" id="chips"></div></div>
   <label class="w6">추가 설명 (한 줄에 하나씩)<textarea id="note" rows="3"></textarea></label>
   <label class="w6">추가 설명 영어<textarea id="noteEn" rows="3"></textarea></label>
  </div>
  <div class="outs" id="outs"></div>
 </div></form>
 <div class="bar"><h2>저장한 상품</h2><span class="sm" id="state"></span><button type="button" id="dir" hidden></button><span class="sm" id="dirS"></span><input id="q" type="search" class="sp" placeholder="팀, 선수, 시즌, 번호 검색" aria-label="저장한 상품 검색" style="width:240px"><button type="button" id="exp" disabled>Numbers로 내보내기</button><button type="button" id="bak">백업 저장</button><button type="button" id="res">백업 불러오기</button><input type="file" id="file" accept=".json,application/json" aria-label="백업 파일" hidden></div>
-<div class="scroll"><table><thead><tr><th><th>코드<th>상품<th class="n">원 가격<th class="n g">번장 ×<input id="r-bj" data-r="bj" inputmode="decimal" aria-label="번장 배율"><th>번장 가격<th class="n g">이베이 ×<input id="r-eb" data-r="eb" inputmode="decimal" aria-label="이베이 배율"><th>이베이 가격<th>텍스트 전체 복사</tr></thead><tbody id="list"></tbody></table></div>
-<details id="conf"><summary>판매글 양식과 자주 쓰는 설명 고치기</summary>
-  <p class="sm" style="margin-bottom:8px">쓸 수 있는 칸: {상품명} {영문상품명} {브랜드} {팀} {시즌} {대회} {골키퍼} {종류} {긴팔} {소매} {마킹} {선수} {번호} {등급} {타입} {새상품} {사이즈} {표기} {총장} {가슴} {총장인치} {가슴인치} {설명} {가격} {달러} {품번} {태그}. 본문에서 칸이 비면 그 줄이 통째로 빠집니다. 이베이 양식에는 영어 값이 들어갑니다.</p>
+<div class="scroll"><table><thead><tr><th><th>코드<th>상품<th class="n">원 가격<th class="n g">번장 ×<input id="r-bj" data-r="bj" inputmode="decimal" aria-label="번장 배율"><th class="n g">이베이 ×<input id="r-eb" data-r="eb" inputmode="decimal" aria-label="이베이 배율"><th class="c">풋볼킷츠<th class="c">인스타<th class="c">번장<th class="c">이베이<th class="c">레사모</tr></thead><tbody id="list"></tbody></table></div>
+<details id="conf"><summary>판매글 양식 고치기</summary>
+  <p class="sm" style="margin-bottom:8px">쓸 수 있는 칸: {상품명} {영문상품명} {브랜드} {팀} {시즌} {대회} {골키퍼} {종류} {긴팔} {소매} {마킹} {선수} {번호} {등급} {타입} {새상품} {사이즈} {표기} {총장} {가슴} {시즌띄움} {연도} {총장인치} {가슴인치} {설명} {가격} {달러} {품번} {태그}. 본문에서 칸이 비면 그 줄이 통째로 빠집니다. 이베이 양식에는 영어 값이 들어갑니다.</p>
   <div class="sets" id="sets"></div></details>
 </main>
+<dialog id="phrDlg" aria-label="자주 쓰는 설명"><h2>자주 쓰는 설명</h2><p class="sm">버튼으로 나올 설명을 한글과 영어로 직접 적습니다. 영어는 이베이 글에 들어갑니다. 끌어서 순서를 바꿀 수 있습니다.</p>
+<div id="phrRows"></div><div class="row"><button type="button" id="phrAdd">+ 줄 추가</button><span class="sp"></span><button type="button" id="phrNo">취소</button><button type="button" id="phrOk" class="y">저장</button></div></dialog>
 <div id="sug" role="listbox" aria-label="입력한 적 있는 값" hidden></div>
 <div id="msg" role="status" hidden><span></span><button type="button" hidden>되돌리기</button></div>
 <!--NUMBERS-->
@@ -224,7 +229,7 @@ const PHR=`상태 매우 깔끔합니다 | Excellent, very clean condition
 전면 스폰서 재부착입니다 | Front sponsor has been reapplied
 택 포함 새상품입니다 | Brand new with tags`;
 const DEF={
-bunjang:{title:'{상품명}',body:`▪︎ [ {상품명} ]
+bunjang:{title:'정품 {브랜드} {팀} 유니폼 {시즌띄움} {대회} {골키퍼} {종류} {긴팔} {마킹} {등급} {타입} {표기} {사이즈} {새상품}',body:`▪︎ [ {상품명} ]
 ▪︎ [ {영문상품명} ]
 
 ▪︎ ₩{가격}
@@ -246,7 +251,7 @@ bunjang:{title:'{상품명}',body:`▪︎ [ {상품명} ]
 ❗️ 별도의 문의사항 없으시면 채팅없이 안전결제 해주셔도 괜찮습니다 ❗️
 
 • FOOTBALLKITS_KR •`},
-ebay:{title:'{브랜드} {팀} {시즌} {대회} {골키퍼} {종류} {의류} {긴팔} {마킹} {등급} Size {사이즈} {새상품}',body:`▪︎ [ {영문상품명} ]
+ebay:{title:'{브랜드} {팀} {시즌} {연도} {대회} {골키퍼} {종류} {의류} {긴팔} {마킹} {등급} {사이즈} {새상품} Men Adult Jersey',body:`▪︎ [ {영문상품명} ]
 
 - {달러}USD
 
@@ -278,7 +283,7 @@ If you would prefer to use a safer and more reliable private courier service, pl
 [ A CPF or CNPJ number is required for shipments to Brazil.
 Please provide your CPF or CNPJ number either in the purchase notes when placing your order or by sending it to us via message after purchase.
 Please note that your order may not be shipped without the required information. ]`},
-cafe:{title:'[판매] {상품명}',body:`▪︎ [ {상품명} ]
+cafe:{title:'',body:`▪︎ [ {상품명} ]
 ▪︎ [ {영문상품명} ]
 
 ▪︎ ₩{가격}
@@ -298,7 +303,7 @@ cafe:{title:'[판매] {상품명}',body:`▪︎ [ {상품명} ]
 ❗️ 별도의 문의사항 없으시면 채팅없이 안전결제 해주셔도 괜찮으며 수수료 때문에 계좌이체 원하시면 계좌드리겠습니다
 
 ❗️ 노쇼가 많아 직거래 및 예약 일절 받지 않으며 예약금도 받지 않습니다`},
-site:{title:'',body:`{상품명}
+site:{title:'{브랜드} {팀} {시즌} {대회} {골키퍼} {종류} {긴팔} {마킹} {등급} {타입} 유니폼 {표기} {사이즈} {새상품}',body:`{상품명}
 {영문상품명}
 
 ▪︎ 총장 - {총장} cm
@@ -328,11 +333,13 @@ insta:{title:'',body:`ㅤ
 • @FOOTBALLKITS_KR •
 
 • www.footballkits.kr`}};
-const NT=k=>k==='insta'||k==='site';
+const NT=k=>k==='insta'||k==='cafe';
+// 예전 기본 양식. 저장한 양식이 이것과 같으면 새 기본 양식을 쓴다
+const OLDT={bunjang:['{상품명}'],ebay:['{브랜드} {팀} {시즌} {대회} {골키퍼} {종류} {의류} {긴팔} {마킹} {등급} Size {사이즈} {새상품}'],site:['']};
 // 업로드하는 순서
 const CH=[['site','풋볼킷츠'],['insta','인스타그램'],['bunjang','번개장터'],['ebay','이베이'],['cafe','레사모']];
 const F=[...PAIR.flatMap(([k])=>[k,k+'En']),'season','gk','kit','sleeve','num','region','size','len','chest','price','usd','code','no','note','noteEn'];
-const EMPTY={...Object.fromEntries(F.map(k=>[k,''])),kit:'home',sleeve:'ss',region:'해외',phr:[],noteSrc:'',id:'',bj:'',bjAt:0,eb:'',ebAt:0};
+const EMPTY={...Object.fromEntries(F.map(k=>[k,''])),kit:'home',sleeve:'ss',region:'해외',phr:[],noteSrc:'',id:'',ord:''};
 const nrm=s=>(s||'').toLowerCase().replace(/[\s.]/g,'');
 const CHO=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'],JUNG='ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ'.split(' '),JONG=',ㄱ,ㄲ,ㄱㅅ,ㄴ,ㄴㅈ,ㄴㅎ,ㄷ,ㄹ,ㄹㄱ,ㄹㅁ,ㄹㅂ,ㄹㅅ,ㄹㅌ,ㄹㅍ,ㄹㅎ,ㅁ,ㅂ,ㅂㅅ,ㅅ,ㅆ,ㅇ,ㅈ,ㅊ,ㅋ,ㅌ,ㅍ,ㅎ'.split(',');
 // 치는 중인 글자도 맞도록 자모로 풀어서 비교한다 (벸 → 베컴)
@@ -347,6 +354,8 @@ function season(s){
  if(n.length===6)return Array(2).fill(n.slice(2,4)+'/'+n.slice(4));
  if(n.length===8)return Array(2).fill(n.slice(2,4)+'/'+n.slice(6));
  return[s,s]}
+// 02/04 → 2002 2003 2004
+function years(s){const m=season(s)[0].match(/^(\d{2})\/(\d{2})$/);if(!m)return'';const c=y=>(y>40?1900:2000)+y;let a=c(+m[1]),b=c(+m[2]);if(b<a)b+=100;if(b-a>5)return'';const o=[];for(let y=a;y<=b;y++)o.push(y);return o.join(' ')}
 function split(p){const m=(p||'').trim().match(/^(.*?)\s*#?\s*(\d{1,3})?$/);return[m[1].trim(),m[2]||'']}
 function findTeam(s){const k=nrm(s);return k&&TEAMS.find(t=>t.some(x=>nrm(x)===k))}
 function english(kind,s,words){const k=nrm(s);if(!k)return'';
@@ -356,15 +365,15 @@ function english(kind,s,words){const k=nrm(s);if(!k)return'';
 // 예전에 저장한 상품도 새 칸에 맞춘다
 function norm(x,words){const d={...EMPTY,...x,phr:[...(x.phr||[])]};if(x.num===undefined)[d.player,d.num]=split(d.player);if(!KIT[d.kit])d.kit='';
  for(const[k]of PAIR)if(d[k].trim()&&!d[k+'En'].trim())d[k+'En']=english(k,d[k],words);return d}
-// 채널 배율과 계산 가격. bj·eb는 직접 정한 가격, bjAt·ebAt은 정할 때의 계산값
-const RATES={bj:1.08,eb:1.22},calc=(n,r)=>Math.round(n*Math.round(r*10000)/10000);
+// 채널 가격: 원 가격 × 배율을 천 원 단위로 올린다
+const RATES={bj:1.08,eb:1.22},calc=(n,r)=>Math.ceil(Math.round(n*Math.round(r*10000)/10000)/1000)*1000;
 const inch=v=>{const n=parseFloat(v);return n?(n/2.54).toFixed(1):''};
 const parsePhr=t=>t.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]).map(x=>[x[0],x[1]||'']);
 const descs=(d,en,phr)=>[...d.phr.map(k=>en?(phr.find(x=>x[0]===k)||[])[1]:k),...(en?d.noteEn:d.note).split('\n')].map(x=>(x||'').trim().replace(/^-\s*/,'')).filter(Boolean);
 const won=d=>Number(d.price.replace(/\D/g,''))||0;
 function values(d,en,phr){
  const i=en?1:0,g=k=>(en?d[k+'En']:d[k]).trim(),t=findTeam(d.team),team=g('team'),short=en?team:t&&t[2]||team;
- const o={브랜드:g('brand'),팀:team,팀약칭:short,시즌:season(d.season)[i],대회:g('comp'),골키퍼:d.gk?['골키퍼','GK'][i]:'',종류:d.kit?KIT[d.kit][i]:'',긴팔:d.sleeve==='ls'?['긴팔','L/S'][i]:'',선수:g('player'),번호:d.num.trim(),등급:g('grade'),타입:g('type'),의류:g('type')||['유니폼','Shirt'][i],새상품:g('fresh'),
+ const o={브랜드:g('brand'),팀:team,팀약칭:short,시즌:season(d.season)[i],시즌띄움:season(d.season)[i].replace(/\//g,' '),연도:years(d.season),대회:g('comp'),골키퍼:d.gk?['골키퍼','GK'][i]:'',종류:d.kit?KIT[d.kit][i]:'',긴팔:d.sleeve==='ls'?['긴팔','L/S'][i]:'',선수:g('player'),번호:d.num.trim(),등급:g('grade'),타입:g('type'),의류:g('type')||['유니폼','Shirt'][i],새상품:g('fresh'),
   소매:d.sleeve==='ls'?['긴팔','Long sleeve'][i]:['반팔','Short sleeve'][i],사이즈:d.size.trim().toUpperCase(),표기:d.size.trim()?d.region:'',총장:d.len.replace(/cm/i,'').trim(),가슴:d.chest.replace(/cm/i,'').trim(),총장인치:inch(d.len),가슴인치:inch(d.chest),
   설명:descs(d,en,phr).map(x=>'- '+x).join('\n\n'),가격:won(d)?won(d).toLocaleString('ko-KR'):'',달러:(d.usd.match(/[\d.]+/)||[''])[0],품번:d.no.trim(),상품번호:d.no.trim()};
  o.마킹=[o.선수,o.번호].filter(Boolean).join(' ');o.태그=[short,o.선수,o.브랜드].filter(Boolean).map(x=>'#'+x.replace(/[\s.]/g,'')).join(' ');
@@ -393,7 +402,7 @@ function make(id,d,tpl,phr){
  }
  if(en||/영문상품명/.test(tpl.title+tpl.body)){const m=lack(d);if(m.length)w.unshift(m.join(', ')+' 영어 이름이 없어 영문 상품명이 빠졌습니다.')}
  return{title:t,body:body(tpl.body,v),warn:w.join('\n')}}
-if(typeof document==='undefined'){module.exports={jamo,season,split,make,english,norm,sheet,DEF,PHR,parsePhr}}else{
+if(typeof document==='undefined'){module.exports={years,jamo,season,split,make,english,norm,sheet,DEF,PHR,parsePhr}}else{
 // 화면 ------------------------------------------------------------------
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SAMPLE={...EMPTY,brand:'나이키',brandEn:'Nike',team:'브라질',teamEn:'Brazil',season:'02/04',kit:'away',player:'호나우지뉴',playerEn:'Ronaldinho',num:'11',size:'M',len:'75',chest:'54',price:'94000',usd:'',code:'BRA0204018',note:'중단부와 최하단 올 풀림 있습니다\n메쉬부분 보풀 있습니다\n품번택 지워졌습니다',noteEn:'Pulled threads at the middle and bottom hem\nBobbling on the mesh areas\nProduct code tag is faded',sample:true};SAMPLE.noteSrc=SAMPLE.note;
@@ -433,7 +442,7 @@ const learnTo=(a,x)=>{for(const k of HF){const raw=String(x[k]||''),vs=(k==='not
 let d={...SAMPLE},words={},conf={},items=[],db=null,ready=false,undo=null,tm;
 try{const s=JSON.parse(localStorage.getItem('fk-draft'));if(s)d={...norm(s,{}),sample:s.sample}}catch{}
 // 저장한 양식이 품번 줄만 없는 예전 기본 양식이면 새 기본 양식을 쓴다
-const tpl=id=>conf[id]&&conf[id].body!==DEF[id].body.replace('\n\n[ {품번} ]','')?conf[id]:DEF[id],rates=()=>({...RATES,...conf.rates}),phr=()=>parsePhr(conf.phrases?conf.phrases.text:PHR);
+const tpl=id=>{const c=conf[id],D=DEF[id];if(!c)return D;return{title:NT(id)||c.title===D.title||(OLDT[id]||[]).includes(c.title)?D.title:c.title,body:c.body===D.body.replace('\n\n[ {품번} ]','')?D.body:c.body}},rates=()=>({...RATES,...conf.rates}),phr=()=>parsePhr(conf.phrases?conf.phrases.text:PHR);
 const say=(s,f)=>{const m=$('msg');m.firstChild.textContent=s;undo=f;m.lastChild.hidden=!f;m.hidden=false;clearTimeout(tm);tm=setTimeout(()=>m.hidden=true,f?7000:2500)};
 const sug=$('sug');let sEl=null,sOn=-1,sQ='',sL=[],sBusy=false,comp=false;
 const shut=()=>{sug.hidden=true;sEl=null;sOn=-1};
@@ -465,7 +474,7 @@ const col={season:`<input id="season" placeholder="02/04"><output id="seasonO"><
 $('cols').innerHTML=[['brand'],['team'],['season','Season'],['comp'],['gk','gk'],['kit','Home'],['sleeve','Sleeve'],['player'],['num','Num'],['grade'],['type'],['size','Size'],['fresh']].map(([k,t])=>{const p=PAIR.find(x=>x[0]===k),n=p?p[1]:t;return`<div><b>${n}</b>${p?`<input id="${k}" aria-label="${n} 한글"><input id="${k}En" aria-label="${n} 영어" placeholder="영어">`:col[k]}</div>`}).join('');
 for(const k of['season','gk','kit','sleeve','num','size'])if(k!=='size')$(k).setAttribute('aria-label',k);
 // 필수 칸: 노란색. 비어 있어도 저장은 된다
-const REQ=[['brand','Brand'],['brandEn','Brand 영어'],['team','팀명'],['teamEn','팀명 영어'],['season','Season'],['kit','Home'],['size','Size'],['len','총장'],['chest','가슴'],['price','가격(원)'],['usd','가격(달러)']];
+const REQ=[['brand','Brand'],['brandEn','Brand 영어'],['team','팀명'],['teamEn','팀명 영어'],['season','Season'],['kit','Home'],['size','Size'],['len','총장'],['chest','가슴'],['price','가격(원)'],['usd','가격(달러)'],['code','코드']];
 REQ.forEach(([k])=>$(k).required=true);OPT.forEach(k=>$(k).classList.add('opt'));
 // Tab: 한글 줄을 오른쪽으로 → 실측·가격·설명 → 저장 → 영어 줄
 ['brand','team','season','comp','gk','kit','sleeve','player','num','grade','type','region','size','fresh','len','chest','no','price','usd','code','note','noteEn','save',...PAIR.map(x=>x[0]+'En')].forEach((k,i)=>$(k).tabIndex=i+1);
@@ -494,28 +503,27 @@ $('new').onclick=()=>{const o=d;d={...EMPTY,phr:[]};keep();show();$('brand').foc
 $('save').onclick=async()=>{setTimeout(relink);if(!db)return say('저장소에 연결되지 않아 저장할 수 없습니다.');if(!d.team.trim())return say('팀명을 먼저 입력해 주세요.');
  const cur=d,id=cur.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),{sample,...x}=cur;$('save').disabled=true;
  try{await db.doc('items/'+id).set({...x,id,at:Date.now()});cur.id=id;write(a=>learnTo(a,cur));keep();draw();const no=REQ.filter(([k])=>!String(cur[k]).trim()).map(x=>x[1]);say('저장했습니다.'+(no.length?' 빈 필수 칸: '+no.join(', '):''))}catch{say('저장하지 못했습니다. 다시 시도해 주세요.')}$('save').disabled=false};
-const SHORT={insta:'인스타',bunjang:'번장'};
 let shown=[],tpls=null;
-const CNM={bj:'번장',eb:'이베이'},cost=(x,k)=>won(x)?calc(won(x),rates()[k]):0,stale=(x,k)=>!!x[k]&&x[k+'At']!==cost(x,k);
-const priceBox=(x,k)=>{const n=cost(x,k),f=m=>(m*1000).toLocaleString('ko-KR');return`<div class="pz${stale(x,k)?' old':''}" data-id="${esc(x.id)}" data-k="${k}"><input inputmode="numeric" aria-label="${CNM[k]} 가격" placeholder="정하기" value="${x[k]?Number(x[k]).toLocaleString('ko-KR'):''}"${stale(x,k)?' title="가격을 정한 뒤 원 가격이나 배율이 바뀌었습니다"':''}>${n?`<button type="button" tabindex="-1" data-v="${Math.floor(n/1000)*1000}" title="천 원 단위로 내림">↓ ${f(Math.floor(n/1000))}</button><button type="button" tabindex="-1" data-v="${Math.ceil(n/1000)*1000}" title="천 원 단위로 올림">↑ ${f(Math.ceil(n/1000))}</button>`:''}</div>`};
-// 표에서 정한 가격 저장. 입력 중인 칸이 사라지지 않게 표를 다시 그리지 않는다
-function setPrice(box,raw){const{id,k}=box.dataset,v=String(raw).replace(/\D/g,'').replace(/^0+/,''),it=items.find(x=>x.id===id),inp=box.querySelector('input');if(!it)return;
- const at=v?cost(it,k):0;try{write(a=>{if(a.items[id])Object.assign(a.items[id],{[k]:v,[k+'At']:at})},true)}catch{return say('저장하지 못했습니다.')}
- for(const x of[it,...(d.id===id?[d]:[])])Object.assign(x,{[k]:v,[k+'At']:at});keep();inp.value=v?Number(v).toLocaleString('ko-KR'):'';box.classList.remove('old');inp.removeAttribute('title')}
+const cost=(x,k)=>won(x)?calc(won(x),rates()[k]):0;
+// 순서: 직접 옮긴 값(ord)이 없으면 처음 저장한 때. 먼저 쓴 상품이 위
+const born=x=>parseInt(String(x.id).slice(0,-4),36)||x.at||0,ordOf=x=>Number(x.ord)||born(x);
+function move(id,to){const l=[...items].sort((a,b)=>ordOf(a)-ordOf(b)),i=l.findIndex(x=>x.id===id);if(i<0)return;const[x]=l.splice(i,1);l.splice(Math.max(0,Math.min(to,l.length)),0,x);
+ try{write(a=>l.forEach((y,n)=>{if(a.items[y.id])a.items[y.id].ord=n+1}))}catch{say('순서를 저장하지 못했습니다.')}
+ const n=l.findIndex(y=>y.id===d.id);if(n>=0){d.ord=n+1;keep()}}
 const list=()=>{const q=nrm($('q').value),l=shown=items.filter(x=>!q||nrm([x.code,x.no,x.season,season(x.season)[0],x.size,x.note,...PAIR.flatMap(([k])=>[x[k],x[k+'En']])].join(' ')).includes(q));
  if(ready)$('state').textContent=!items.length?'아직 저장한 상품이 없습니다.':l.length?(q?l.length+' / ':'')+items.length+'개':'검색 결과가 없습니다.';
  const rt=rates();for(const k in RATES)if(document.activeElement!==$('r-'+k))$('r-'+k).value=rt[k];
  $('list').innerHTML=l.map(x=>{const v=values(x,false,[]),n=won(x),td=(a,c)=>a.map(t=>`<td${c?` class="${c}"`:''}>${esc(t)}</td>`).join('');
-  return`<tr data-o="${esc(x.id)}"${x.id===d.id?' class="on"':''}><td><button type="button" data-o="${esc(x.id)}">열기</button> <button type="button" data-p="${esc(x.id)}">복제</button> <button type="button" data-x="${esc(x.id)}">삭제</button></td>${td([x.code])}${td([v.상품명],'nm')}${td([v.가격],'n')}${['bj','eb'].map(k=>`<td class="n g">${n?calc(n,rt[k]).toLocaleString('ko-KR'):''}</td><td>${priceBox(x,k)}</td>`).join('')}<td><div class="cp">${CH.map(([k,n])=>`<button type="button" data-t="${k}" data-id="${esc(x.id)}">${SHORT[k]||n}</button>`).join('')}</div></td></tr>`}).join('');
+  return`<tr data-o="${esc(x.id)}" draggable="true"${x.id===d.id?' class="on"':''}><td><span class="mv" title="끌어서 순서 바꾸기">⠿</span><button type="button" data-u="${esc(x.id)}" aria-label="위로">▲</button><button type="button" data-w="${esc(x.id)}" aria-label="아래로">▼</button> <button type="button" data-o="${esc(x.id)}">열기</button> <button type="button" data-p="${esc(x.id)}">복제</button> <button type="button" data-x="${esc(x.id)}">삭제</button></td>${td([x.code])}${td([v.상품명],'nm')}${td([v.가격],'n')}${['bj','eb'].map(k=>`<td class="n g b">${n?calc(n,rt[k]).toLocaleString('ko-KR'):''}</td>`).join('')}${CH.map(([k])=>`<td class="c"><div class="cp">${NT(k)?'':`<button type="button" data-t="${k}" data-f="title" data-id="${esc(x.id)}">제목</button>`}<button type="button" data-t="${k}" data-f="body" data-id="${esc(x.id)}">본문</button></div></td>`).join('')}</tr>`}).join('');
  $('exp').disabled=!l.length;$('exp').textContent=q&&l.length?'검색된 '+l.length+'개 Numbers로 내보내기':'Numbers로 내보내기'};
-// 원본 Cost 탭의 줄. 번개·Ebay 열은 표에서 정한 가격
+// 원본 Cost 탭의 줄. 번개·Ebay 열은 표의 가격
 const line=x=>{const t=k=>make(k,x,tpl(k),phr()).body,n=won(x);
- return{1:x.code.trim(),3:t('site'),4:t('insta'),5:t('bunjang'),6:t('cafe'),7:n?String(n):'',8:x.bj,9:x.eb}};
+ return{1:x.code.trim(),3:t('site'),4:t('insta'),5:t('bunjang'),6:t('cafe'),7:n?String(n):'',8:n?String(cost(x,'bj')):'',9:n?String(cost(x,'eb')):''}};
 $('exp').onclick=async()=>{const b=$('exp'),l=[...shown];b.disabled=true;b.textContent='만드는 중';
  try{tpls=tpls||JSON.parse($('tpl').textContent);
   const a=new Date(),day=a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-'+String(a.getDate()).padStart(2,'0'),N=FKNumbers.ROWS,fs=[],main=d.sample||!d.team.trim()?l[0]:d;
   for(let i=0;i<l.length;i+=N)fs.push(['판매글 '+day+(l.length>N?' '+(i/N+1):'')+'.numbers',FKNumbers.build(tpls,sheet(main),l.slice(i,i+N).map(line),{10:1.035,11:rates().bj,12:rates().eb})]);
-  if(fs.length===1)down(fs[0][0],fs[0][1]);else down('판매글 '+day+'.zip',FKNumbers.zip(fs));say(l.length+'개를 내보냈습니다.'+(l.some(x=>won(x)&&(!x.bj||!x.eb))?' 번장·이베이 가격을 안 정한 상품은 그 칸이 비어 있습니다.':'')+(fs.length>1?' 35개씩 나눠 zip에 담았습니다.':''))}
+  if(fs.length===1)down(fs[0][0],fs[0][1]);else down('판매글 '+day+'.zip',FKNumbers.zip(fs));say(l.length+'개를 내보냈습니다.'+(fs.length>1?' 35개씩 나눠 zip에 담았습니다.':''))}
  catch{say('Numbers 파일을 만들지 못했습니다.')}
  list()};
 $('q').oninput=list;
@@ -528,31 +536,46 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
    if(!ok(b.hist))Object.values(b.items).forEach(x=>learnTo(a,norm(x,{})))});
   say('상품 '+Object.keys(b.items).length+'개를 불러왔습니다.',()=>{const o=JSON.parse(old);words={};write(a=>{for(const c of COLS)a[c]=o[c]||{}})})}
  catch{say('백업 파일을 읽지 못했습니다.')}};
-$('list').addEventListener('change',e=>{const b=e.target.closest('.pz');if(b)setPrice(b,e.target.value)});
-$('list').addEventListener('keydown',e=>{const b=e.target.closest('.pz');if(!b||e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();setPrice(b,e.target.value);const all=[...document.querySelectorAll(`.pz[data-k=${b.dataset.k}] input`)],nx=all[all.indexOf(e.target)+1];if(nx){nx.focus();nx.select()}else e.target.blur()});
+// 끌어서 순서 바꾸기
+let drag=null;
+$('list').addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('tr');if(!t)return;drag=t.dataset.o;t.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag)});
+$('list').addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();const t=e.target.closest('tr');document.querySelectorAll('#list .to').forEach(x=>x.classList.remove('to','up'));if(t&&t.dataset.o!==drag){const up=e.clientY<t.getBoundingClientRect().top+t.offsetHeight/2;t.classList.add('to');t.classList.toggle('up',up)}});
+$('list').addEventListener('drop',e=>{if(!drag)return;e.preventDefault();const t=e.target.closest('tr.to');if(t){const l=[...items].sort((a,b)=>ordOf(a)-ordOf(b)).filter(x=>x.id!==drag),i=l.findIndex(x=>x.id===t.dataset.o);move(drag,t.classList.contains('up')?i:i+1)}});
+$('list').addEventListener('dragend',()=>{drag=null;document.querySelectorAll('#list .to,#list .drag').forEach(x=>x.classList.remove('to','up','drag'))});
 document.querySelector('thead').addEventListener('change',e=>{const k=e.target.dataset.r,v=Number(e.target.value);if(!k)return;if(!(v>0&&v<=100)){e.target.value=rates()[k];return say('배율은 1.08처럼 숫자로 적어 주세요.')}
  try{write(a=>{a.config.rates={...a.config.rates,[k]:Math.round(v*10000)/10000}});list();say('배율을 바꿨습니다.')}catch{say('저장하지 못했습니다.')}});
-$('list').onclick=async e=>{const pz=e.target.closest('.pz');if(pz){if(e.target.dataset.v)setPrice(pz,e.target.dataset.v);return}
- if(e.target.closest('.cp')){const{t:k,id}=e.target.dataset,x=items.find(i=>i.id===id);if(x){const o=make(k,x,tpl(k),phr());await copy(o.body,CH.find(c=>c[0]===k)[1]+' 글을 복사했습니다.'+(o.warn?' '+o.warn:''))}return}
+$('list').onclick=async e=>{const{u,w}=e.target.dataset;if(u||w){const id=u||w,all=[...items].sort((a,b)=>ordOf(a)-ordOf(b)),s=shown.map(x=>x.id),k=s.indexOf(id),nb=s[k+(u?-1:1)];if(nb)move(id,all.findIndex(x=>x.id===nb));return}
+ if(e.target.classList.contains('mv'))return;
+ if(e.target.closest('.cp')){const{t:k,id,f}=e.target.dataset,x=items.find(i=>i.id===id);if(x&&k){const o=make(k,x,tpl(k),phr());if(!o[f])return say('비어 있어 복사할 것이 없습니다.');await copy(o[f],CH.find(c=>c[0]===k)[1]+(f==='title'?' 제목':' 글')+'을 복사했습니다.'+(o.warn?' '+o.warn:''))}return}
  const b=e.target.closest('button')||e.target.closest('tr');if(!b)return;const{o,p:cp,x}=b.dataset,it=items.find(i=>i.id===(o||cp||x));if(!it)return;
- if(!x){const prev=d;d={...norm(it,words),...(cp?{id:'',no:'',code:'',bj:'',bjAt:0,eb:'',ebAt:0}:{})};keep();show();scrollTo(0,0);say(cp?'복제했습니다. 고친 뒤 저장하세요.':'불러왔습니다.',()=>{d=prev;keep();show()})}
+ if(!x){const prev=d;d={...norm(it,words),...(cp?{id:'',no:'',code:'',ord:''}:{})};keep();show();scrollTo(0,0);say(cp?'복제했습니다. 고친 뒤 저장하세요.':'불러왔습니다.',()=>{d=prev;keep();show()})}
  else try{await db.doc('items/'+x).delete();if(d.id===x){d.id='';keep();draw()}say('삭제했습니다.',()=>db.doc('items/'+x).set({...it}).catch(()=>say('되돌리지 못했습니다.')))}catch{say('삭제하지 못했습니다.')}};
 // 양식 편집
-$('sets').innerHTML=CH.map(([k,n])=>`<section data-k="${k}"><h2>${n}</h2><label${NT(k)?' hidden':''}>제목<input id="${k}Ti"></label><label>본문<textarea id="${k}Bi" rows="12"></textarea></label><div class="row"><button type="button" data-s class="y" disabled>양식 저장</button><button type="button" data-r>기본 양식 불러오기</button></div></section>`).join('')+`<section data-k="phrases"><h2>자주 쓰는 설명</h2><label>한 줄에 하나씩, 한글 | 영어<textarea id="phrasesBi" rows="14"></textarea></label><div class="row"><button type="button" data-s class="y" disabled>설명 저장</button><button type="button" data-r>기본 설명 불러오기</button></div></section>`;
+$('sets').innerHTML=CH.map(([k,n])=>`<section data-k="${k}"><h2>${n}</h2><label${NT(k)?' hidden':''}>제목<input id="${k}Ti"></label><label>본문<textarea id="${k}Bi" rows="12"></textarea></label><div class="row"><button type="button" data-s class="y" disabled>양식 저장</button><button type="button" data-r>기본 양식 불러오기</button></div></section>`).join('');
 const dirty=new Set();
-const put=(k,c)=>{if(k==='phrases')$('phrasesBi').value=c?c.text:PHR;else{$(k+'Ti').value=(c||DEF[k]).title;$(k+'Bi').value=(c||DEF[k]).body}};
-const sets=()=>[...CH.map(x=>x[0]),'phrases'].forEach(k=>dirty.has(k)||put(k,conf[k]));
+const put=(k,c)=>{{$(k+'Ti').value=(c?tpl(k):DEF[k]).title;$(k+'Bi').value=(c?tpl(k):DEF[k]).body}};
+const sets=()=>CH.map(x=>x[0]).forEach(k=>dirty.has(k)||put(k,conf[k]));
 $('sets').oninput=e=>dirty.add(e.target.closest('section').dataset.k);
 $('sets').onclick=async e=>{const s=e.target.closest('section'),k=s&&s.dataset.k;
  if('r'in e.target.dataset){put(k);dirty.add(k);say('기본값을 불러왔습니다. 저장을 눌러야 적용됩니다.')}
- if('s'in e.target.dataset){const c=k==='phrases'?{text:$('phrasesBi').value}:{title:$(k+'Ti').value,body:$(k+'Bi').value};
+ if('s'in e.target.dataset){const c={title:$(k+'Ti').value,body:$(k+'Bi').value};
   try{await db.doc('config/'+k).set(c);conf[k]=c;dirty.delete(k);chips();draw();say('저장했습니다.')}catch{say('저장하지 못했습니다.')}}};
 sets();show();
+const prow=(ko='',en='')=>`<div class="pr" draggable="true"><span class="mv" title="끌어서 순서 바꾸기">⠿</span><input aria-label="한글 설명" placeholder="한글" value="${esc(ko)}"><input aria-label="영어 설명" placeholder="영어" value="${esc(en)}"><button type="button" data-del aria-label="이 줄 지우기">×</button></div>`;
+$('phrEd').onclick=()=>{$('phrRows').innerHTML=phr().map(p=>prow(p[0],p[1])).join('')+prow();$('phrDlg').showModal();$('phrRows').querySelector('input').focus()};
+$('phrAdd').onclick=()=>{$('phrRows').insertAdjacentHTML('beforeend',prow());$('phrRows').lastElementChild.querySelector('input').focus()};
+$('phrRows').onclick=e=>{if('del'in e.target.dataset)e.target.closest('.pr').remove()};
+let pd=null;$('phrRows').addEventListener('dragstart',e=>{if(e.target.tagName==='INPUT')return e.preventDefault();pd=e.target.closest('.pr')});
+$('phrRows').addEventListener('dragover',e=>{const t=e.target.closest('.pr');if(!pd||!t||t===pd)return;e.preventDefault();const up=e.clientY<t.getBoundingClientRect().top+t.offsetHeight/2;t.parentNode.insertBefore(pd,up?t:t.nextSibling)});
+$('phrRows').addEventListener('dragend',()=>pd=null);
+$('phrNo').onclick=()=>$('phrDlg').close();
+$('phrOk').onclick=async()=>{const rows=[...$('phrRows').children].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.replace(/[|\n]/g,' ').trim())).filter(r=>r[0]);
+ try{await db.doc('config/phrases').set({text:rows.map(r=>r[0]+(r[1]?' | '+r[1]:'')).join('\n')});conf.phrases={text:rows.map(r=>r[0]+(r[1]?' | '+r[1]:'')).join('\n')};$('phrDlg').close();chips();draw();say('자주 쓰는 설명을 저장했습니다.'+(rows.some(r=>!r[1])?' 영어가 빈 설명은 이베이 글에서 빠집니다.':''))}catch{say('저장하지 못했습니다.')}};
 const off=()=>{$('state').textContent='이 브라우저에서는 저장할 수 없습니다. 글 만들기와 복사는 쓸 수 있습니다.'};
 {db=store;dirUI();
  if(window.showDirectoryPicker)idb('readonly',s=>s.get('dir')).then(async x=>{if(!x||dir)return;dir=x;if(await x.queryPermission({mode:'readwrite'})==='granted'){linked=true;await sync()}else dirUI()}).catch(()=>{});
  try{const a=readAll();hist=a.hist;if(!Object.keys(hist).length&&Object.keys(a.items).length)write(a=>Object.values(a.items).sort((x,y)=>x.at-y.at).forEach(x=>learnTo(a,norm(x,a.words))))}catch{}
- db.collection('items').onSnapshot(s=>{ready=true;items=s.docs.map(q=>norm(q.data(),words)).sort((a,b)=>b.at-a.at);list()},off);
+ db.collection('items').onSnapshot(s=>{ready=true;items=s.docs.map(q=>norm(q.data(),words)).sort((a,b)=>ordOf(a)-ordOf(b));list()},off);
  db.collection('words').onSnapshot(s=>{for(const q of s.docs){const w=q.data();words[w.key]=w.en}},()=>{});
  db.collection('config').onSnapshot(s=>{conf={};for(const q of s.docs)conf[q.id]=q.data();sets();chips();draw();list();document.querySelectorAll('[data-s]').forEach(b=>b.disabled=false)},()=>{})}
 }}
