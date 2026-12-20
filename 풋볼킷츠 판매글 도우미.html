@@ -34,7 +34,7 @@ table{border-collapse:collapse;width:100%;min-width:1250px}th,td{padding:4px 6px
 th{position:sticky;top:0;background:var(--soft);color:var(--mute);font-weight:500}
 th input{display:inline-block;width:56px;min-height:26px;margin:0 0 0 2px;text-align:right}.g{background:#e7ecfb}tbody tr:hover .g,tr.on .g{background:#dbe3fa}
 .cp{display:flex;gap:3px}.cp button{padding:3px 7px}
-td.b{font-weight:600}th.c,td.c{text-align:center}.cp{justify-content:center}
+td.b{font-weight:600}td.cc{cursor:copy}td.cc:hover{text-decoration:underline;color:var(--act)}th.c,td.c{text-align:center}.cp{justify-content:center}
 .mv{cursor:grab;color:var(--mute);padding:0 4px 0 0;user-select:none}td button[data-u],td button[data-w]{padding:2px 5px;font-size:11px}#list tr.drag{opacity:.4}#list tr.to td{box-shadow:inset 0 -3px 0 var(--act)}#list tr.to.up td{box-shadow:inset 0 3px 0 var(--act)}
 td.nm{white-space:normal;min-width:150px;line-height:1.3}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -581,8 +581,8 @@ function move(id,to){const l=[...items].sort((a,b)=>ordOf(a)-ordOf(b)),i=l.findI
 const list=()=>{const q=nrm($('q').value),l=shown=items.filter(x=>!q||nrm([x.code,x.no,x.season,season(x.season)[0],x.size,x.note,...PAIR.flatMap(([k])=>[x[k],x[k+'En']])].join(' ')).includes(q));
  if(ready)$('state').textContent=!items.length?'아직 저장한 상품이 없습니다.':l.length?(q?l.length+' / ':'')+items.length+'개':'검색 결과가 없습니다.';
  const rt=rates();for(const k in RATES)if(document.activeElement!==$('r-'+k))$('r-'+k).value=rt[k];
- $('list').innerHTML=l.map(x=>{const v=values(x,false,[]),n=won(x),td=(a,c)=>a.map(t=>`<td${c?` class="${c}"`:''}>${esc(t)}</td>`).join('');
-  return`<tr data-o="${esc(x.id)}" draggable="true"${x.id===d.id?' class="on"':''}><td><span class="mv" title="끌어서 순서 바꾸기">⠿</span><button type="button" data-u="${esc(x.id)}" aria-label="위로">▲</button><button type="button" data-w="${esc(x.id)}" aria-label="아래로">▼</button> <button type="button" data-o="${esc(x.id)}">열기</button> <button type="button" data-p="${esc(x.id)}">복제</button> <button type="button" data-x="${esc(x.id)}">삭제</button></td>${td([x.code])}${td([v.상품명],'nm')}${td([v.가격],'n')}${['bj','eb'].map(k=>`<td class="n g b">${n?calc(n,rt[k]).toLocaleString('ko-KR'):''}</td>`).join('')}${CH.map(([k])=>`<td class="c"><div class="cp">${NT(k)?'':`<button type="button" data-t="${k}" data-f="title" data-id="${esc(x.id)}">제목</button>`}<button type="button" data-t="${k}" data-f="body" data-id="${esc(x.id)}">본문</button></div></td>`).join('')}</tr>`}).join('');
+ $('list').innerHTML=l.map(x=>{const v=values(x,false,[]),n=won(x),cc=(k,s,c='')=>s?`<td class="${c} cc" data-cv="${esc(s)}" data-ck="${k}" title="누르면 복사">${esc(typeof s==='number'?s.toLocaleString('ko-KR'):s)}</td>`:`<td class="${c}"></td>`,td=(a,c)=>a.map(t=>`<td${c?` class="${c}"`:''}>${esc(t)}</td>`).join('');
+  return`<tr data-o="${esc(x.id)}" draggable="true"${x.id===d.id?' class="on"':''}><td><span class="mv" title="끌어서 순서 바꾸기">⠿</span><button type="button" data-u="${esc(x.id)}" aria-label="위로">▲</button><button type="button" data-w="${esc(x.id)}" aria-label="아래로">▼</button> <button type="button" data-o="${esc(x.id)}">열기</button> <button type="button" data-p="${esc(x.id)}">복제</button> <button type="button" data-x="${esc(x.id)}">삭제</button></td>${cc('코드',x.code.trim())}${td([v.상품명],'nm')}${cc('원 가격',n,'n')}${cc('번장 가격',n&&calc(n,rt.bj),'n g b')}${cc('이베이 가격',n&&calc(n,rt.eb),'n g b')}${CH.map(([k])=>`<td class="c"><div class="cp">${NT(k)?'':`<button type="button" data-t="${k}" data-f="title" data-id="${esc(x.id)}">제목</button>`}<button type="button" data-t="${k}" data-f="body" data-id="${esc(x.id)}">본문</button></div></td>`).join('')}</tr>`}).join('');
  $('exp').disabled=!l.length;$('exp').textContent=q&&l.length?'검색된 '+l.length+'개 Numbers로 내보내기':'Numbers로 내보내기'};
 // 원본 Cost 탭의 줄. 번개·Ebay 열은 표의 가격
 const line=x=>{const t=k=>make(k,x,tpl(k),phr()).body,n=won(x);
@@ -614,6 +614,7 @@ document.querySelector('thead').addEventListener('change',e=>{const k=e.target.d
  try{write(a=>{a.config.rates={...a.config.rates,[k]:Math.round(v*10000)/10000}});list();say('배율을 바꿨습니다.')}catch{say('저장하지 못했습니다.')}});
 $('list').onclick=async e=>{const{u,w}=e.target.dataset;if(u||w){const id=u||w,all=[...items].sort((a,b)=>ordOf(a)-ordOf(b)),s=shown.map(x=>x.id),k=s.indexOf(id),nb=s[k+(u?-1:1)];if(nb)move(id,all.findIndex(x=>x.id===nb));return}
  if(e.target.classList.contains('mv'))return;
+ const cv=e.target.closest('.cc');if(cv)return copy(cv.dataset.cv,cv.dataset.ck+' '+cv.textContent+' 복사했습니다.');
  if(e.target.closest('.cp')){const{t:k,id,f}=e.target.dataset,x=items.find(i=>i.id===id);if(x&&k){const o=make(k,x,tpl(k),phr());if(!o[f])return say('비어 있어 복사할 것이 없습니다.');await copy(o[f],CH.find(c=>c[0]===k)[1]+(f==='title'?' 제목':' 글')+'을 복사했습니다.'+(o.warn?' '+o.warn:''))}return}
  const b=e.target.closest('button')||e.target.closest('tr');if(!b)return;const{o,p:cp,x}=b.dataset,it=items.find(i=>i.id===(o||cp||x));if(!it)return;
  if(!x){const prev=d;d={...norm(it,words),...(cp?{id:'',no:'',code:'',ord:''}:{})};keep();show();scrollTo(0,0);say(cp?'복제했습니다. 고친 뒤 저장하세요.':'불러왔습니다.',()=>{d=prev;keep();show()})}
