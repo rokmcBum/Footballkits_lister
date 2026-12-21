@@ -356,6 +356,23 @@ function season(s){
  return[s,s]}
 // 02/04 → 2002 2003 2004
 function years(s){const m=season(s)[0].match(/^(\d{2})\/(\d{2})$/);if(!m)return'';const c=y=>(y>40?1900:2000)+y;let a=c(+m[1]),b=c(+m[2]);if(b<a)b+=100;if(b-a>5)return'';const o=[];for(let y=a;y<=b;y++)o.push(y);return o.join(' ')}
+// 두벌식 자판: 한글 모드로 친 글자 ↔ 같은 자리의 영문 키
+const HC='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',HV='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',HF=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const KEY={ㅂ:'q',ㅈ:'w',ㄷ:'e',ㄱ:'r',ㅅ:'t',ㅛ:'y',ㅕ:'u',ㅑ:'i',ㅐ:'o',ㅔ:'p',ㅁ:'a',ㄴ:'s',ㅇ:'d',ㄹ:'f',ㅎ:'g',ㅗ:'h',ㅓ:'j',ㅏ:'k',ㅣ:'l',ㅋ:'z',ㅌ:'x',ㅊ:'c',ㅍ:'v',ㅠ:'b',ㅜ:'n',ㅡ:'m',ㅃ:'Q',ㅉ:'W',ㄸ:'E',ㄲ:'R',ㅆ:'T',ㅒ:'O',ㅖ:'P'};
+const PAIRS={ㅘ:'ㅗㅏ',ㅙ:'ㅗㅐ',ㅚ:'ㅗㅣ',ㅝ:'ㅜㅓ',ㅞ:'ㅜㅔ',ㅟ:'ㅜㅣ',ㅢ:'ㅡㅣ',ㄳ:'ㄱㅅ',ㄵ:'ㄴㅈ',ㄶ:'ㄴㅎ',ㄺ:'ㄹㄱ',ㄻ:'ㄹㅁ',ㄼ:'ㄹㅂ',ㄽ:'ㄹㅅ',ㄾ:'ㄹㅌ',ㄿ:'ㄹㅍ',ㅀ:'ㄹㅎ',ㅄ:'ㅂㅅ'};
+const JOIN=Object.fromEntries(Object.entries(PAIRS).map(([k,v])=>[v,k])),JA=Object.fromEntries(Object.entries(KEY).map(([k,v])=>[v,k]));
+const isKo=s=>/[ㄱ-ㅣ가-힣]/.test(s);
+// 나이키 → skdlzl
+const toKeys=s=>[...s].map(c=>{const n=c.charCodeAt(0)-44032;const j=n<0||n>11171?[c]:[HC[n/588|0],HV[(n%588)/28|0],HF[n%28]];return j.map(x=>[...(PAIRS[x]||x)].map(y=>KEY[y]||y).join('')).join('')}).join('');
+// skdlzl → 나이키
+function toKo(s){let o='',c='',v='',f='';const V=x=>HV.includes(x);
+ const out=()=>{if(c&&v)o+=String.fromCharCode(44032+(HC.indexOf(c)*21+HV.indexOf(v))*28+HF.indexOf(f));else o+=c+v+f;c=v=f=''};
+ for(const ch of s){const j=JA[ch]||JA[ch.toLowerCase()];if(!j){out();o+=ch;continue}
+  if(V(j)){if(f){const p=PAIRS[f];let n;if(p){f=p[0];n=p[1]}else{n=f;f=''}out();c=n;v=j}else if(v){if(JOIN[v+j])v=JOIN[v+j];else{out();v=j}}else v=j}
+  else if(!v){if(c)out();c=j}
+  else if(!f){if(c&&HF.includes(j))f=j;else{out();c=j}}
+  else if(JOIN[f+j]&&HF.includes(JOIN[f+j]))f=JOIN[f+j];else{out();c=j}}
+ out();return o}
 function split(p){const m=(p||'').trim().match(/^(.*?)\s*#?\s*(\d{1,3})?$/);return[m[1].trim(),m[2]||'']}
 function findTeam(s){const k=nrm(s);return k&&TEAMS.find(t=>t.some(x=>nrm(x)===k))}
 function english(kind,s,words){const k=nrm(s);if(!k)return'';
@@ -402,7 +419,7 @@ function make(id,d,tpl,phr){
  }
  if(en||/영문상품명/.test(tpl.title+tpl.body)){const m=lack(d);if(m.length)w.unshift(m.join(', ')+' 영어 이름이 없어 영문 상품명이 빠졌습니다.')}
  return{title:t,body:body(tpl.body,v),warn:w.join('\n')}}
-if(typeof document==='undefined'){module.exports={years,jamo,season,split,make,english,norm,sheet,DEF,PHR,parsePhr}}else{
+if(typeof document==='undefined'){module.exports={toKeys,toKo,years,jamo,season,split,make,english,norm,sheet,DEF,PHR,parsePhr}}else{
 // 화면 ------------------------------------------------------------------
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SAMPLE={...EMPTY,brand:'나이키',brandEn:'Nike',team:'브라질',teamEn:'Brazil',season:'02/04',kit:'away',player:'호나우지뉴',playerEn:'Ronaldinho',num:'11',size:'M',len:'75',chest:'54',price:'94000',usd:'',code:'BRA0204018',note:'중단부와 최하단 올 풀림 있습니다\n메쉬부분 보풀 있습니다\n품번택 지워졌습니다',noteEn:'Pulled threads at the middle and bottom hem\nBobbling on the mesh areas\nProduct code tag is faded',sample:true};SAMPLE.noteSrc=SAMPLE.note;
@@ -435,10 +452,10 @@ $('dir').onclick=async()=>{if(dir&&!linked){await relink();if(linked||!dir)retur
 addEventListener('focus',()=>sync());
 const down=(name,data)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 // 저장한 적 있는 값을 칸마다 최근 순으로 기억한다
-const HF=[...PAIR.flatMap(([k])=>[k,k+'En']),'season','num','size','len','chest','no','price','usd','code','note','noteEn'];
+const HFLD=[...PAIR.flatMap(([k])=>[k,k+'En']),'season','num','size','len','chest','no','price','usd','code','note','noteEn'];
 // 누르면 고를 수 있는 값을 모두 펼치는 칸
 const OPT=['brand','comp','grade','type','size','fresh'],isOpt=k=>OPT.includes(k.replace(/En$/,''));
-const learnTo=(a,x)=>{for(const k of HF){const raw=String(x[k]||''),vs=(k==='note'||k==='noteEn'?raw.split('\n'):[k==='season'?season(raw)[0]:raw]).map(v=>v.trim()).filter(Boolean);if(vs.length)a.hist[k]=[...new Set([...vs,...(a.hist[k]||[])])].slice(0,1000)}};
+const learnTo=(a,x)=>{for(const k of HFLD){const raw=String(x[k]||''),vs=(k==='note'||k==='noteEn'?raw.split('\n'):[k==='season'?season(raw)[0]:raw]).map(v=>v.trim()).filter(Boolean);if(vs.length)a.hist[k]=[...new Set([...vs,...(a.hist[k]||[])])].slice(0,1000)}};
 let d={...SAMPLE},words={},conf={},items=[],db=null,ready=false,undo=null,tm;
 try{const s=JSON.parse(localStorage.getItem('fk-draft'));if(s)d={...norm(s,{}),sample:s.sample}}catch{}
 // 저장한 양식이 품번 줄만 없는 예전 기본 양식이면 새 기본 양식을 쓴다
@@ -449,23 +466,29 @@ const shut=()=>{sug.hidden=true;sEl=null;sOn=-1};
 const lineAt=el=>{if(el.tagName!=='TEXTAREA')return[0,el.value.length];const p=el.selectionStart,s=el.value.lastIndexOf('\n',p-1)+1,e=el.value.indexOf('\n',p);return[s,e<0?el.value.length:e]};
 const place=()=>{if(!sEl)return;const b=sEl.getBoundingClientRect(),w=Math.min(Math.max(b.width,220),innerWidth-16),below=innerHeight-b.bottom;sug.style.width=w+'px';sug.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px';const up=below<160&&b.top>below;sug.style.maxHeight=Math.min(260,(up?b.top:below)-8)+'px';sug.style.top=up?'auto':b.bottom+2+'px';sug.style.bottom=up?innerHeight-b.top+2+'px':'auto'};
 const mark=()=>[...sug.children].forEach((x,i)=>{x.classList.toggle('on',i===sOn);x.setAttribute('aria-selected',i===sOn);if(i===sOn)x.scrollIntoView({block:'nearest'})});
-function suggest(el,all){const k=el.id;if(!HF.includes(k))return shut();const[s,e]=lineAt(el),q=el.value.slice(s,e),jq=jamo(q);if(!jq&&!all)return shut();
+function suggest(el,all){const k=el.id;if(!HFLD.includes(k))return shut();const[s,e]=lineAt(el),q=el.value.slice(s,e),jq=jamo(k.endsWith('En')&&isKo(q)?toKeys(q):q),jk=!k.endsWith('En')&&/^[a-zA-Z ]+$/.test(q)?jamo(toKo(q)):null;if(!jq&&!all)return shut();
  const en=k.endsWith('En'),p=PAIR.find(x=>x[0]===(en?k.slice(0,-2):k)),mine=hist[k]||[],dict=p?p[2].flatMap(t=>en?[t[1]]:t.filter((x,i)=>i!==1&&x)):k==='size'?['S','M','L','XL','XXL']:k==='note'||k==='noteEn'?phr().map(x=>x[k==='note'?0:1]).filter(Boolean):[];
- const full=all&&isOpt(k),l=full?[...new Set([...(p&&!en?p[2].map(t=>t[0]):dict),...mine])].slice(0,100):[...new Set([...mine,...dict])].filter(x=>jamo(x).startsWith(jq)&&x!==q).slice(0,100);
+ const full=all&&isOpt(k),l=full?[...new Set([...(p&&!en?p[2].map(t=>t[0]):dict),...mine])].slice(0,100):[...new Set([...mine,...dict])].filter(x=>(jamo(x).startsWith(jq)||jk&&isKo(x)&&jamo(x).startsWith(jk))&&x!==q).slice(0,100);
  if(full&&q&&!en&&!el.required)l.push('');
  if(!l.length)return shut();if(sEl!==el||sQ!==q)sOn=-1;sEl=el;sQ=q;sL=l;
  sug.innerHTML=l.map((x,i)=>`<div role="option" data-i="${i}"${full&&x&&x===q?' class="cur"':''}><span>${x?esc(x):'비우기'}</span>${p&&!en&&x?`<span class="sm">${esc(english(k,x,words))}</span>`:''}${mine.includes(x)?`<button type="button" tabindex="-1" data-f="${i}" aria-label="${esc(x)} 목록에서 지우기">×</button>`:''}</div>`).join('');sug.hidden=false;place();mark()}
 function pick(i){const el=sEl,v=sL[i];if(!el)return;sBusy=true;if(comp){el.blur();el.focus()}const[s,e]=lineAt(el);el.value=el.value.slice(0,s)+v+el.value.slice(e);el.setSelectionRange(s+v.length,s+v.length);
  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));sBusy=false;shut()}
 $('form').addEventListener('compositionstart',()=>comp=true);$('form').addEventListener('compositionend',()=>comp=false);
-$('form').addEventListener('keydown',e=>{const el=e.target;if(!HF.includes(el.id))return;const open=!sug.hidden&&sEl===el;
+$('form').addEventListener('keydown',e=>{const el=e.target;if(!HFLD.includes(el.id))return;const open=!sug.hidden&&sEl===el;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!open){if(e.key==='ArrowDown'&&el.tagName!=='TEXTAREA'){e.preventDefault();suggest(el,true)}return}e.preventDefault();const n=sL.length;sOn=e.key==='ArrowDown'?(sOn+1)%n:(sOn<=0?n:sOn)-1;mark()}
  else if(e.key==='Enter'&&open&&sOn>=0&&!e.isComposing){e.preventDefault();pick(sOn)}
  else if(e.key==='Escape'&&open){e.preventDefault();shut()}
  else if(e.key==='Tab'&&open&&sOn>=0&&!e.isComposing)pick(sOn)});
 $('form').addEventListener('click',e=>{if(e.target.tagName==='INPUT'&&isOpt(e.target.id))suggest(e.target,true)});
 $('form').addEventListener('keyup',e=>{if(e.key==='Tab'&&e.target.tagName==='INPUT'&&isOpt(e.target.id))suggest(e.target,true)});
-$('form').addEventListener('focusout',()=>{if(!sBusy)shut()});
+$('form').addEventListener('focusout',e=>{if(!sBusy)shut();fixLang(e.target)});
+// 영어 칸에 한글 모드로 친 글자는 영문으로, 한글 칸에 영문 모드로 친 글자는 아는 이름일 때만 한글로 바꾼다
+function fixLang(el){const k=el.id;if(!HFLD.includes(k)||el.readOnly)return;let v=el.value;
+ if(k==='code'||k==='size'){if(!isKo(v))return;v=toKeys(v).toUpperCase()}
+ else if(k.endsWith('En')){if(!isKo(v))return;const cap=k!=='noteEn';v=v.split('\n').map(l=>{const t=toKeys(l);return cap?t.replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase()):t.replace(/^[a-z]/,c=>c.toUpperCase())}).join('\n')}
+ else{if(!/^[a-zA-Z ]+$/.test(v.trim())||!PAIR.some(p=>p[0]===k))return;const ko=toKo(v.trim()),p=PAIR.find(p=>p[0]===k),known=[...(hist[k]||[]),...p[2].flatMap(t=>t.filter((x,i)=>i!==1&&x))];if(!known.includes(ko))return;v=ko}
+ if(v===el.value)return;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));shut();say(k.endsWith('En')||k==='code'||k==='size'?'한글 모드로 친 글자를 영문으로 바꿨습니다.':'영문 모드로 친 글자를 한글로 바꿨습니다.')}
 sug.addEventListener('mousedown',e=>e.preventDefault());
 sug.onclick=e=>{const f=e.target.dataset.f,o=e.target.closest('[data-i]');if(f!==undefined){const v=sL[f],el=sEl;try{write(a=>{a.hist[el.id]=(a.hist[el.id]||[]).filter(x=>x!==v)});suggest(el,true)}catch{say('지우지 못했습니다.')}}else if(o)pick(+o.dataset.i)};
 addEventListener('scroll',e=>{if(e.target!==sug)place()},true);addEventListener('resize',place);
@@ -532,7 +555,7 @@ $('res').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const b=JSON.parse(await f.text()),ok=x=>x&&typeof x==='object'&&!Array.isArray(x);if(!ok(b)||!ok(b.items)||!Object.values(b.items).every(x=>ok(x)&&typeof x.team==='string'))throw 0;
   const old=localStorage.getItem(KEY)||'{}';write(a=>{for(const c of['items','words','config'])if(ok(b[c]))Object.assign(a[c],b[c]);
-   for(const k of HF)if(ok(b.hist)&&Array.isArray(b.hist[k]))a.hist[k]=[...new Set([...(a.hist[k]||[]),...b.hist[k].map(String)])];
+   for(const k of HFLD)if(ok(b.hist)&&Array.isArray(b.hist[k]))a.hist[k]=[...new Set([...(a.hist[k]||[]),...b.hist[k].map(String)])];
    if(!ok(b.hist))Object.values(b.items).forEach(x=>learnTo(a,norm(x,{})))});
   say('상품 '+Object.keys(b.items).length+'개를 불러왔습니다.',()=>{const o=JSON.parse(old);words={};write(a=>{for(const c of COLS)a[c]=o[c]||{}})})}
  catch{say('백업 파일을 읽지 못했습니다.')}};
